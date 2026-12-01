@@ -1,0 +1,13 @@
+# Technology Selection
+
+| Technology | Purpose | Justification |
+|---|---|---|
+| Oracle Database 19c EE | Database management | Existing database environment |
+| SQL*Plus | Database administration | Execute SQL commands and inspect audit records |
+| Traditional Auditing | Activity monitoring | Supported and currently enabled in our environment |
+| Python | Audit analysis | Analyze logs and detect suspicious activities |
+| CSV | Data exchange | Export audit records for Python processing |
+| Git | Version control | Track project files and code changes |
+
+## Technical Constraint
+Unified Auditing is currently disabled in the existing Oracle 19c environment. The project will use Traditional Auditing and document this technical constraint.

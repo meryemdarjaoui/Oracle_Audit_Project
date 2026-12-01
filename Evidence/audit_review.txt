@@ -1,0 +1,39 @@
+# Oracle Database Auditing Project
+
+## Week 1 – Audit Configuration Review
+
+### 1. Database Environment
+- Database: Oracle Database 19c Enterprise Edition
+- Version: 19.3.0.0.0
+- Pluggable Database: ORCLPDB
+- Audit Mode: Traditional Auditing
+- Audit Trail: DB
+
+### 2. Existing Audit Configuration
+Statement Auditing:
+- CREATE SESSION
+- SELECT TABLE
+- UPDATE TABLE
+- DELETE TABLE
+
+All listed operations are audited BY ACCESS for successful and failed attempts.
+
+Privilege Auditing:
+- CREATE SESSION
+
+Object Auditing:
+- No specific object audit options were found for schema HC.
+
+### 3. Audit Trail Verification
+The DBA_AUDIT_TRAIL view contains recorded events, including:
+- LOGON and LOGOFF
+- SELECT operations
+- UPDATE operations
+- DELETE operations
+
+Return codes:
+- 0: Successful operation
+- 2004: Failed operation
+
+### 4. Conclusion
+Traditional Auditing is operational in the Oracle 19c environment. Audit records are available for analysis. Additional monitoring and detection rules will be developed during the next project phases.

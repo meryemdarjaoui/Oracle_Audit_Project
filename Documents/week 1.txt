@@ -1,0 +1,5924 @@
+PS C:\Users\RPC> sqlplus / as sysdba
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Sam. Nov. 28 19:42:06 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle.  All rights reserved.
+
+
+ConnectÚ Ó :
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.3.0.0.0
+
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> SELECT banner
+  2  FROM v$version;
+
+BANNER
+--------------------------------------------------------------------------------
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+
+SQL> SHOW CON_NAME;
+
+CON_NAME
+------------------------------
+ORCLPDB
+SQL> SELECT parameter, value
+  2  FROM v$option
+  3  WHERE parameter='Unified Auditing';
+
+PARAMETER
+----------------------------------------------------------------
+VALUE
+----------------------------------------------------------------
+Unified Auditing
+FALSE
+
+
+SQL> SELECT * FROM v$version;
+
+BANNER
+--------------------------------------------------------------------------------
+BANNER_FULL
+--------------------------------------------------------------------------------
+BANNER_LEGACY
+--------------------------------------------------------------------------------
+    CON_ID
+----------
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.3.0.0.0
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+         0
+
+BANNER
+--------------------------------------------------------------------------------
+BANNER_FULL
+--------------------------------------------------------------------------------
+BANNER_LEGACY
+--------------------------------------------------------------------------------
+    CON_ID
+----------
+
+
+SQL> SELECT parameter, value
+  2  FROM v$option
+  3  WHERE parameter LIKE '%Audit%';
+
+PARAMETER
+----------------------------------------------------------------
+VALUE
+----------------------------------------------------------------
+Fine-grained Auditing
+TRUE
+
+Unified Auditing
+FALSE
+
+
+SQL> SHOW PARAMETER audit;
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+audit_file_dest                      string      C:\ORACLE\ADMIN\ORCL\ADUMP
+audit_sys_operations                 boolean     TRUE
+audit_trail                          string      DB
+unified_audit_sga_queue_size         integer     1048576
+unified_audit_systemlog              boolean     FALSE
+SQL> SHOW PARAMETER audit;
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+audit_file_dest                      string      C:\ORACLE\ADMIN\ORCL\ADUMP
+audit_sys_operations                 boolean     TRUE
+audit_trail                          string      DB
+unified_audit_sga_queue_size         integer     1048576
+unified_audit_systemlog              boolean     FALSE
+SQL> AUDIT SELECT TABLE BY ACCESS;
+
+Audit rÚussi.
+
+SQL> CREATE USER TEST_AUDIT IDENTIFIED BY Test123456;
+
+Utilisateur crÚÚ.
+
+SQL> GRANT CONNECT, RESOURCE TO TEST_AUDIT;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> CONNECT TEST_AUDIT/Test123456
+ERROR:
+ORA-01017: nom utilisateur/mot de passe non valide ; connexion refusÚe
+
+
+Avertissement : vous n'Ûtes plus connectÚ Ó ORACLE.
+SQL> EXIT
+PS C:\Users\RPC> sqlplus / as sysdba
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Sam. Nov. 28 19:47:58 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle.  All rights reserved.
+
+
+ConnectÚ Ó :
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.3.0.0.0
+
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> SELECT username, account_status
+  2  FROM dba_users
+  3  WHERE username='TEST_AUDIT';
+
+USERNAME
+--------------------------------------------------------------------------------
+ACCOUNT_STATUS
+--------------------------------
+TEST_AUDIT
+OPEN
+
+
+SQL> CONNECT TEST_AUDIT/Test123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SELECT username, account_status
+  2  FROM dba_users
+  3  WHERE username='TEST_AUDIT';
+FROM dba_users
+     *
+ERREUR Ó la ligne 2 :
+ORA-00942: Table ou vue inexistante
+
+
+SQL> SHOW USER;
+USER est "TEST_AUDIT"
+SQL> CREATE TABLE PATIENTS(
+  2      ID NUMBER,
+  3      NOM VARCHAR2(50)
+  4  );
+
+Table crÚÚe.
+
+SQL> INSERT INTO PATIENTS VALUES (1,'ALI');
+INSERT INTO PATIENTS VALUES (1,'ALI')
+            *
+ERREUR Ó la ligne 1 :
+ORA-01950: pas de privilÞges sur le tablespace 'USERS'
+
+
+SQL> INSERT INTO PATIENTS VALUES (1,'ALI');
+INSERT INTO PATIENTS VALUES (1,'ALI')
+            *
+ERREUR Ó la ligne 1 :
+ORA-01950: pas de privilÞges sur le tablespace 'USERS'
+
+
+SQL> CONNECT / AS SYSDBA
+ConnectÚ.
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> ALTER USER TEST_AUDIT QUOTA UNLIMITED ON USERS;
+
+Utilisateur modifiÚ.
+
+SQL> CONNECT TEST_AUDIT/Test123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SELECT table_name
+  2  FROM user_tables;
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PATIENTS
+
+SQL> INSERT INTO PATIENTS VALUES (1,'ALI');
+
+1 ligne crÚÚe.
+
+SQL> COMMIT;
+
+Validation effectuÚe.
+
+SQL> SELECT * FROM PATIENTS;
+
+        ID NOM
+---------- --------------------------------------------------
+         1 ALI
+
+SQL> CONNECT / AS SYSDBA
+ConnectÚ.
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> SELECT * FROM DBA_STMT_AUDIT_OPTS;
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+AUDIT_OPTION                             SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+
+
+SELECT TABLE                             BY ACCESS  BY ACCESS
+
+
+SQL> SELECT
+  2      USERNAME,
+  3      ACTION_NAME,
+  4      TIMESTAMP
+  5  FROM DBA_AUDIT_TRAIL
+  6  ORDER BY TIMESTAMP DESC;
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME                  TIMESTAM
+---------------------------- --------
+TEST_AUDIT
+SELECT                       28/11/26
+
+TEST_AUDIT
+SELECT                       28/11/26
+
+
+32 lignes sÚlectionnÚes.
+
+SQL> CREATE USER HC IDENTIFIED BY Hc123456;
+CREATE USER HC IDENTIFIED BY Hc123456
+            *
+ERREUR Ó la ligne 1 :
+ORA-01920: nom utilisateur 'HC' en conflit avec autre nom utilisateur ou de
+r¶le
+
+
+SQL> ALTER USER HC QUOTA UNLIMITED ON USERS;
+
+Utilisateur modifiÚ.
+
+SQL>
+SQL> GRANT CONNECT, RESOURCE TO HC;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> GRANT CREATE TABLE, CREATE VIEW,
+  2        CREATE PROCEDURE, CREATE SEQUENCE
+  3  TO HC;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> CREATE PROCEDURE, CREATE SEQUENCE TO HC;
+  2
+  3
+  4
+  5  CONNECT HC/Hc123456@localhost:1521/ORCLPDB
+  6
+  7
+  8
+  9
+ 10
+ 11
+ 12  CONNECT HC/Hc123456@localhost:1521/ORCLPDB
+ 13
+ 14
+ 15  CANCEL
+ 16  ;
+ 17  .
+SQL> CONNECT HC/Hc123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SHOW USER;
+USER est "HC"
+SQL> CREATE TABLE MEDECINS(
+  2      MEDECIN_ID NUMBER PRIMARY KEY,
+  3      NOM VARCHAR2(100),
+  4      SPECIALITE VARCHAR2(100)
+  5  );
+
+Table crÚÚe.
+
+SQL> CREATE TABLE PATIENTS(
+  2      PATIENT_ID NUMBER PRIMARY KEY,
+  3      NOM VARCHAR2(100),
+  4      PRENOM VARCHAR2(100),
+  5      CIN VARCHAR2(20)
+  6  );
+
+Table crÚÚe.
+
+SQL> CREATE TABLE DOSSIERS_MEDICAUX(
+  2      DOSSIER_ID NUMBER PRIMARY KEY,
+  3      PATIENT_ID NUMBER,
+  4      DIAGNOSTIC VARCHAR2(200),
+  5      TRAITEMENT VARCHAR2(200),
+  6      CONSTRAINT FK_DOSSIER_PATIENT
+  7      FOREIGN KEY (PATIENT_ID)
+  8      REFERENCES PATIENTS(PATIENT_ID)
+  9  );
+
+Table crÚÚe.
+
+SQL> CREATE TABLE CONSULTATIONS(
+  2      CONSULTATION_ID NUMBER PRIMARY KEY,
+  3      PATIENT_ID NUMBER,
+  4      MEDECIN_ID NUMBER,
+  5      DATE_CONSULTATION DATE,
+  6      CONSTRAINT FK_CONS_PATIENT
+  7      FOREIGN KEY (PATIENT_ID)
+  8      REFERENCES PATIENTS(PATIENT_ID),
+  9      CONSTRAINT FK_CONS_MEDECIN
+ 10      FOREIGN KEY (MEDECIN_ID)
+ 11      REFERENCES MEDECINS(MEDECIN_ID)
+ 12  );
+
+Table crÚÚe.
+
+SQL> SELECT table_name
+  2  FROM user_tables;
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+MEDECINS
+PATIENTS
+DOSSIERS_MEDICAUX
+CONSULTATIONS
+
+SQL> INSERT INTO MEDECINS VALUES (1,'ALAMI','CARDIOLOGIE');
+
+1 ligne crÚÚe.
+
+SQL> INSERT INTO MEDECINS VALUES (2,'ALAOUI','GENERALISTE');
+
+1 ligne crÚÚe.
+
+SQL> INSERT INTO MEDECINS VALUES (3,'KARIM','PEDIATRIE');
+
+1 ligne crÚÚe.
+
+SQL> INSERT INTO PATIENTS VALUES (1,'TEST1','PATIENT1','TEST000001');
+
+1 ligne crÚÚe.
+
+SQL> INSERT INTO PATIENTS VALUES (2,'TEST2','PATIENT2','TEST000002');
+
+1 ligne crÚÚe.
+
+SQL> INSERT INTO PATIENTS VALUES (3,'TEST3','PATIENT3','TEST000003');
+
+1 ligne crÚÚe.
+
+SQL> INSERT INTO DOSSIERS_MEDICAUX
+  2  VALUES (1,1,'GRIPPE','PARACETAMOL');
+
+1 ligne crÚÚe.
+
+SQL>
+SQL> INSERT INTO DOSSIERS_MEDICAUX
+  2  VALUES (2,2,'ASTHME','VENTOLINE');
+
+1 ligne crÚÚe.
+
+SQL> INSERT INTO CONSULTATIONS
+  2  VALUES (1,1,1,SYSDATE);
+
+1 ligne crÚÚe.
+
+SQL>
+SQL> INSERT INTO CONSULTATIONS
+  2  VALUES (2,2,2,SYSDATE);
+
+1 ligne crÚÚe.
+
+SQL> COMMIT;
+
+Validation effectuÚe.
+
+SQL> SELECT COUNT(*) FROM MEDECINS;
+
+  COUNT(*)
+----------
+         3
+
+SQL>
+SQL> SELECT COUNT(*) FROM PATIENTS;
+
+  COUNT(*)
+----------
+         3
+
+SQL>
+SQL> SELECT COUNT(*) FROM DOSSIERS_MEDICAUX;
+
+  COUNT(*)
+----------
+         2
+
+SQL>
+SQL> SELECT COUNT(*) FROM CONSULTATIONS;
+
+  COUNT(*)
+----------
+         2
+
+SQL> CONNECT / AS SYSDBA
+ConnectÚ.
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> CREATE USER DR_ALAMI IDENTIFIED BY Dr123456;
+
+Utilisateur crÚÚ.
+
+SQL> ALTER USER DR_ALAMI QUOTA UNLIMITED ON USERS;
+
+Utilisateur modifiÚ.
+
+SQL>
+SQL> CREATE USER INF_BENALI IDENTIFIED BY Inf123456;
+
+Utilisateur crÚÚ.
+
+SQL> ALTER USER INF_BENALI QUOTA UNLIMITED ON USERS;
+
+Utilisateur modifiÚ.
+
+SQL>
+SQL> CREATE USER RH_ADMIN IDENTIFIED BY Rh123456;
+
+Utilisateur crÚÚ.
+
+SQL> ALTER USER RH_ADMIN QUOTA UNLIMITED ON USERS;
+
+Utilisateur modifiÚ.
+
+SQL> GRANT CREATE SESSION TO DR_ALAMI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> GRANT CREATE SESSION TO INF_BENALI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> GRANT CREATE SESSION TO RH_ADMIN;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> GRANT SELECT, UPDATE
+  2  ON HC.PATIENTS
+  3  TO DR_ALAMI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL>
+SQL> GRANT SELECT, UPDATE
+  2  ON HC.DOSSIERS_MEDICAUX
+  3  TO DR_ALAMI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL>
+SQL> GRANT SELECT
+  2  ON HC.MEDECINS
+  3  TO DR_ALAMI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL>
+SQL> GRANT SELECT
+  2  ON HC.CONSULTATIONS
+  3  TO DR_ALAMI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> GRANT SELECT
+  2  ON HC.PATIENTS
+  3  TO INF_BENALI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL>
+SQL> GRANT SELECT
+  2  ON HC.CONSULTATIONS
+  3  TO INF_BENALI;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> GRANT SELECT
+  2  ON HC.MEDECINS
+  3  TO RH_ADMIN;
+
+Autorisation de privilÞges (GRANT) acceptÚe.
+
+SQL> CONNECT DR_ALAMI/Dr123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SELECT * FROM HC.DOSSIERS_MEDICAUX;
+
+DOSSIER_ID PATIENT_ID
+---------- ----------
+DIAGNOSTIC
+--------------------------------------------------------------------------------
+TRAITEMENT
+--------------------------------------------------------------------------------
+         1          1
+GRIPPE
+PARACETAMOL
+
+         2          2
+ASTHME
+VENTOLINE
+
+DOSSIER_ID PATIENT_ID
+---------- ----------
+DIAGNOSTIC
+--------------------------------------------------------------------------------
+TRAITEMENT
+--------------------------------------------------------------------------------
+
+
+SQL> CONNECT INF_BENALI/Inf123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SELECT * FROM HC.PATIENTS;
+
+PATIENT_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+PRENOM
+--------------------------------------------------------------------------------
+CIN
+--------------------
+         1
+TEST1
+PATIENT1
+TEST000001
+
+
+PATIENT_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+PRENOM
+--------------------------------------------------------------------------------
+CIN
+--------------------
+         2
+TEST2
+PATIENT2
+TEST000002
+
+
+PATIENT_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+PRENOM
+--------------------------------------------------------------------------------
+CIN
+--------------------
+         3
+TEST3
+PATIENT3
+TEST000003
+
+
+SQL> SELECT * FROM HC.DOSSIERS_MEDICAUX;
+SELECT * FROM HC.DOSSIERS_MEDICAUX
+                 *
+ERREUR Ó la ligne 1 :
+ORA-00942: Table ou vue inexistante
+
+
+SQL> SHOW USER;
+USER est "INF_BENALI"
+SQL> CONNECT RH_ADMIN/Rh123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SELECT * FROM HC.MEDECINS;
+
+MEDECIN_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+SPECIALITE
+--------------------------------------------------------------------------------
+         1
+ALAMI
+CARDIOLOGIE
+
+         2
+ALAOUI
+GENERALISTE
+
+MEDECIN_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+SPECIALITE
+--------------------------------------------------------------------------------
+
+         3
+KARIM
+PEDIATRIE
+
+
+SQL> SELECT * FROM HC.PATIENTS;
+SELECT * FROM HC.PATIENTS
+                 *
+ERREUR Ó la ligne 1 :
+ORA-00942: Table ou vue inexistante
+
+
+SQL> CONNECT / AS SYSDBA
+ConnectÚ.
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> AUDIT SELECT TABLE BY ACCESS;
+
+Audit rÚussi.
+
+SQL> AUDIT UPDATE TABLE BY ACCESS;
+
+Audit rÚussi.
+
+SQL> AUDIT DELETE TABLE BY ACCESS;
+
+Audit rÚussi.
+
+SQL> AUDIT SESSION;
+
+Audit rÚussi.
+
+SQL> SELECT * FROM DBA_STMT_AUDIT_OPTS;
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+AUDIT_OPTION                             SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+
+
+CREATE SESSION                           BY ACCESS  BY ACCESS
+
+
+
+SELECT TABLE                             BY ACCESS  BY ACCESS
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+AUDIT_OPTION                             SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+
+
+
+UPDATE TABLE                             BY ACCESS  BY ACCESS
+
+
+
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+AUDIT_OPTION                             SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+DELETE TABLE                             BY ACCESS  BY ACCESS
+
+
+SQL> CONNECT DR_ALAMI/Dr123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SELECT * FROM HC.PATIENTS;
+
+PATIENT_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+PRENOM
+--------------------------------------------------------------------------------
+CIN
+--------------------
+         1
+TEST1
+PATIENT1
+TEST000001
+
+
+PATIENT_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+PRENOM
+--------------------------------------------------------------------------------
+CIN
+--------------------
+         2
+TEST2
+PATIENT2
+TEST000002
+
+
+PATIENT_ID
+----------
+NOM
+--------------------------------------------------------------------------------
+PRENOM
+--------------------------------------------------------------------------------
+CIN
+--------------------
+         3
+TEST3
+PATIENT3
+TEST000003
+
+
+SQL> SELECT * FROM HC.DOSSIERS_MEDICAUX;
+
+DOSSIER_ID PATIENT_ID
+---------- ----------
+DIAGNOSTIC
+--------------------------------------------------------------------------------
+TRAITEMENT
+--------------------------------------------------------------------------------
+         1          1
+GRIPPE
+PARACETAMOL
+
+         2          2
+ASTHME
+VENTOLINE
+
+DOSSIER_ID PATIENT_ID
+---------- ----------
+DIAGNOSTIC
+--------------------------------------------------------------------------------
+TRAITEMENT
+--------------------------------------------------------------------------------
+
+
+SQL> CONNECT / AS SYSDBA
+ConnectÚ.
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> SELECT
+  2      USERNAME,
+  3      ACTION_NAME,
+  4      OWNER,
+  5      OBJ_NAME,
+  6      TIMESTAMP,
+  7      RETURNCODE
+  8  FROM DBA_AUDIT_TRAIL
+  9  ORDER BY TIMESTAMP DESC;
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DR_ALAMI
+LOGOFF
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DR_ALAMI
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DOSSIERS_MEDICAUX
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DR_ALAMI
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PATIENTS
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DR_ALAMI
+LOGON
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DR_ALAMI
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DUAL
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+RH_ADMIN
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PATIENTS
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+RH_ADMIN
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+MEDECINS
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+RH_ADMIN
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DUAL
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+INF_BENALI
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DOSSIERS_MEDICAUX
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+INF_BENALI
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PATIENTS
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+INF_BENALI
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DUAL
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DR_ALAMI
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DOSSIERS_MEDICAUX
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DR_ALAMI
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DUAL
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+CONSULTATIONS
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DOSSIERS_MEDICAUX
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PATIENTS
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+HC
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+MEDECINS
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+EXTERNAL_TAB$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TAB$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+SEG$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TS$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER_EDITIONING$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER_EDITIONING$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+_CURRENT_EDITION_OBJ
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DEFERRED_STG$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+X$KSPPCV
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+X$KSPPI
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+IMSVC$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER_TABLES
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+HC
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DUAL
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+TEST_AUDIT
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PATIENTS
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+IMSVC$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER_TABLES
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+X$KSPPCV
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DEFERRED_STG$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+_CURRENT_EDITION_OBJ
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER_EDITIONING$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER_EDITIONING$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+EXTERNAL_TAB$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TAB$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+OBJ$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+SEG$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TS$
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+X$KSPPI
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DUAL
+28/11/26          0
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PROFILE$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PROFILE$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER_ASTATUS_MAP
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+PROFNAME$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TS$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TS$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+RESOURCE_GROUP_MAPPING$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+USER$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DBA_USERS
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TS$
+28/11/26       2004
+
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+TEST_AUDIT
+SELECT
+SYS
+
+USERNAME
+--------------------------------------------------------------------------------
+ACTION_NAME
+----------------------------
+OWNER
+--------------------------------------------------------------------------------
+OBJ_NAME
+--------------------------------------------------------------------------------
+TIMESTAM RETURNCODE
+-------- ----------
+DUAL
+28/11/26          0
+
+
+69 lignes sÚlectionnÚes.
+
+SQL> UPDATE PATIENTS
+  2  SET NOM='ALI_MODIFIE'
+  3  WHERE ID=1;
+UPDATE PATIENTS
+       *
+ERREUR Ó la ligne 1 :
+ORA-00942: Table ou vue inexistante
+
+
+SQL>
+SQL> COMMIT;
+
+Validation effectuÚe.
+
+SQL> CONNECT TEST_AUDIT/Test123456@localhost:1521/ORCLPDB
+ConnectÚ.
+SQL> SELECT * FROM PATIENTS;
+
+        ID NOM
+---------- --------------------------------------------------
+         1 ALI
+
+SQL> UPDATE PATIENTS
+  2  SET NOM='ALI_MODIFIE'
+  3  WHERE ID=1;
+
+1 ligne mise Ó jour.
+
+SQL>
+SQL> COMMIT;
+
+Validation effectuÚe.
+
+SQL> DELETE FROM PATIENTS
+  2  WHERE ID=1;
+
+1 ligne supprimÚe.
+
+SQL>
+SQL> ROLLBACK;
+
+Annulation (rollback) effectuÚe.
+
+SQL> CONNECT / AS SYSDBA
+ConnectÚ.
+SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+
+Session modifiÚe.
+
+SQL> COLUMN USERNAME FORMAT A20
+SQL> COLUMN ACTION_NAME FORMAT A20
+SQL> COLUMN OBJ_NAME FORMAT A20
+SQL>
+SQL> SELECT
+  2  USERNAME,
+  3  ACTION_NAME,
+  4  OBJ_NAME,
+  5  RETURNCODE,
+  6  TIMESTAMP
+  7  FROM DBA_AUDIT_TRAIL
+  8  ORDER BY TIMESTAMP DESC;
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           LOGOFF                                             0
+28/11/26
+
+TEST_AUDIT           DELETE               PATIENTS                      0
+28/11/26
+
+TEST_AUDIT           UPDATE               PATIENTS                      0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               PATIENTS                      0
+28/11/26
+
+TEST_AUDIT           LOGON                                              0
+28/11/26
+
+TEST_AUDIT           SELECT               DUAL                          0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+DR_ALAMI             LOGOFF                                             0
+28/11/26
+
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX             0
+28/11/26
+
+DR_ALAMI             SELECT               PATIENTS                      0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+DR_ALAMI             LOGON                                              0
+28/11/26
+
+DR_ALAMI             SELECT               DUAL                          0
+28/11/26
+
+RH_ADMIN             SELECT               PATIENTS                   2004
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+RH_ADMIN             SELECT               MEDECINS                      0
+28/11/26
+
+RH_ADMIN             SELECT               DUAL                          0
+28/11/26
+
+INF_BENALI           SELECT               DOSSIERS_MEDICAUX          2004
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+INF_BENALI           SELECT               PATIENTS                      0
+28/11/26
+
+INF_BENALI           SELECT               DUAL                          0
+28/11/26
+
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX             0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+DR_ALAMI             SELECT               DUAL                          0
+28/11/26
+
+HC                   SELECT               CONSULTATIONS                 0
+28/11/26
+
+HC                   SELECT               DOSSIERS_MEDICAUX             0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               PATIENTS                      0
+28/11/26
+
+HC                   SELECT               MEDECINS                      0
+28/11/26
+
+HC                   SELECT               OBJ$                          0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               EXTERNAL_TAB$                 0
+28/11/26
+
+HC                   SELECT               TAB$                          0
+28/11/26
+
+HC                   SELECT               OBJ$                          0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               SEG$                          0
+28/11/26
+
+HC                   SELECT               TS$                           0
+28/11/26
+
+HC                   SELECT               USER$                         0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               USER_EDITIONING$              0
+28/11/26
+
+HC                   SELECT               USER_EDITIONING$              0
+28/11/26
+
+HC                   SELECT               OBJ$                          0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               USER$                         0
+28/11/26
+
+HC                   SELECT               _CURRENT_EDITION_OBJ          0
+28/11/26
+
+HC                   SELECT               DEFERRED_STG$                 0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               OBJ$                          0
+28/11/26
+
+HC                   SELECT               X$KSPPCV                      0
+28/11/26
+
+HC                   SELECT               X$KSPPI                       0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               IMSVC$                        0
+28/11/26
+
+HC                   SELECT               USER_TABLES                   0
+28/11/26
+
+HC                   SELECT               USER$                         0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+HC                   SELECT               DUAL                          0
+28/11/26
+
+TEST_AUDIT           SELECT               PATIENTS                      0
+28/11/26
+
+TEST_AUDIT           SELECT               IMSVC$                        0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               USER_TABLES                   0
+28/11/26
+
+TEST_AUDIT           SELECT               X$KSPPCV                      0
+28/11/26
+
+TEST_AUDIT           SELECT               USER$                         0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               OBJ$                          0
+28/11/26
+
+TEST_AUDIT           SELECT               DEFERRED_STG$                 0
+28/11/26
+
+TEST_AUDIT           SELECT               _CURRENT_EDITION_OBJ          0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               USER$                         0
+28/11/26
+
+TEST_AUDIT           SELECT               OBJ$                          0
+28/11/26
+
+TEST_AUDIT           SELECT               USER_EDITIONING$              0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               USER_EDITIONING$              0
+28/11/26
+
+TEST_AUDIT           SELECT               USER$                         0
+28/11/26
+
+TEST_AUDIT           SELECT               OBJ$                          0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               EXTERNAL_TAB$                 0
+28/11/26
+
+TEST_AUDIT           SELECT               TAB$                          0
+28/11/26
+
+TEST_AUDIT           SELECT               OBJ$                          0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               SEG$                          0
+28/11/26
+
+TEST_AUDIT           SELECT               TS$                           0
+28/11/26
+
+TEST_AUDIT           SELECT               X$KSPPI                       0
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               DUAL                          0
+28/11/26
+
+TEST_AUDIT           SELECT               PROFILE$                   2004
+28/11/26
+
+TEST_AUDIT           SELECT               PROFILE$                   2004
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               USER_ASTATUS_MAP           2004
+28/11/26
+
+TEST_AUDIT           SELECT               PROFNAME$                  2004
+28/11/26
+
+TEST_AUDIT           SELECT               TS$                        2004
+28/11/26
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+TEST_AUDIT           SELECT               TS$                        2004
+28/11/26
+
+TEST_AUDIT           SELECT               RESOURCE_GROUP_MAPPI       2004
+                                          NG$
+28/11/26
+
+TEST_AUDIT           SELECT               USER$                      2004
+28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+
+TEST_AUDIT           SELECT               DBA_USERS                  2004
+28/11/26
+
+TEST_AUDIT           SELECT               TS$                        2004
+28/11/26
+
+TEST_AUDIT           SELECT               DUAL                          0
+28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             RETURNCODE
+-------------------- -------------------- -------------------- ----------
+TIMESTAM
+--------
+
+
+75 lignes sÚlectionnÚes.
+
+SQL> SELECT table_name
+  2  FROM user_tables;
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+IND$
+CLU$
+ICOL$
+COL$
+TAB$
+LOB$
+COLTYPE$
+SUBCOLTYPE$
+NTAB$
+REFCON$
+OPQTYPE$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ICOLDEP$
+VIEWTRCOL$
+LIBRARY$
+ASSEMBLY$
+ATTRCOL$
+TYPE_MISC$
+FET$
+TS$
+UET$
+SEG$
+USER$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+TSQ$
+UNDO$
+FILE$
+OBJ$
+PROXY_DATA$
+PROXY_ROLE_DATA$
+CON$
+CDEF$
+CCOL$
+BOOTSTRAP$
+OBJERROR$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+OBJAUTH$
+HISTGRM$
+HIST_HEAD$
+FIXED_OBJ$
+TAB_STATS$
+IND_STATS$
+OBJECT_USAGE
+PARTOBJ$
+DEFERRED_STG$
+DEPENDENCY$
+ACCESS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+USERAUTH$
+UGROUP$
+SYN$
+VIEW$
+TYPED_VIEW$
+SUPEROBJ$
+SEQ$
+IDNSEQ$
+PROPS$
+EDITION$
+USER_EDITIONING$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+MIGRATE$
+VIEWCON$
+DUAL
+SYSAUTH$
+OBJPRIV$
+DEFROLE$
+CDB_LOCAL_ADMINAUTH$
+ECOL$
+EV$
+EVCOL$
+SQLERROR$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+CONTAINER$
+CDB_FILE$
+PDB_HISTORY$
+CONDATA$
+ADMINAUTH$
+PDB_ALERT$
+PDB_INV_TYPE$
+PDB_SPFILE$
+PDBSTATE$
+CDBVW_STATS$
+UNDOHIST$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PDB_SYNC$
+PDB_SYNC_STMT$
+LOCKDOWN_PROF$
+VIEW_PDB$
+PROXY_REMOTE$
+CDB_TS$
+PDB_STAT$
+PDB_SVC_STATE$
+CDB_PROPS$
+IMSVC$
+IMSVCTS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+IMORDERBY$
+PDB_CREATE$
+FED$APPS
+FED$PATCHES
+FED$VERSIONS
+FED$STATEMENT$ERRORS
+FED$APP$STATUS
+FED$BINDS
+FED$EDITIONS
+FED$DEPENDENCY
+SENSITIVE_FIXED$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PDB_SNAPSHOT$
+CONNECTION_TESTS$
+PDB_SNAPSHOTFILE$
+SESS_CNT_HISTORY$
+LINK$
+TRUSTED_LIST$
+COM$
+DUC$
+RECYCLEBIN$
+IND_ONLINE$
+CONTEXT$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SQL_VERSION$
+JIJOIN$
+JIREFRESHSQL$
+TRIGGER$
+TRIGGERCOL$
+TRIGGERJAVAF$
+TRIGGERJAVAS$
+TRIGGERJAVAC$
+TRIGGERJAVAM$
+TRIGGERDEP$
+INDREBUILD$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+TRANSIENT_IOT$
+SQLTXL$
+SQLTXL_SQL$
+SQLTXL_ERR$
+CLST$
+CLSTKEY$
+CLSTDIMENSION$
+CLSTJOIN$
+INDEX_ORPHANED_ENTRY$
+ONLINE_HIDDEN_FRAGS$
+COMPRESSION$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SMB$CONFIG
+SQL$
+SQL$TEXT
+SQLOBJ$PLAN
+SQLOBJ$AUXDATA
+PROCEDURE$
+PROCEDUREINFO$
+ARGUMENT$
+SOURCE$
+IDL_UB1$
+IDL_CHAR$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+IDL_UB2$
+IDL_SB4$
+ERROR$
+SETTINGS$
+NCOMP_DLL$
+PROCEDUREJAVA$
+PROCEDUREC$
+PROCEDUREPLSQL$
+WARNING_SETTINGS$
+DIANA_VERSION$
+PLSCOPE_IDENTIFIER$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PLSCOPE_ACTION$
+PLSCOPE_SQL$
+PLSCOPE_STATEMENT$
+PENDING_TRANS$
+PENDING_SESSIONS$
+PENDING_SUB_SESSIONS$
+SMON_SCN_TIME
+MAP_FILE$
+MAP_FILE_EXTENT$
+MAP_SUBELEMENT$
+MAP_ELEMENT$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+MAP_EXTELEMENT$
+MAP_COMPLIST$
+PROFILE$
+PROFNAME$
+RESOURCE_COST$
+JOB$
+RESOURCE_MAP
+USER_ASTATUS_MAP
+RESOURCE_PLAN$
+RESOURCE_CONSUMER_GROUP$
+RESOURCE_CATEGORY$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+RESOURCE_PLAN_DIRECTIVE$
+RESOURCE_GROUP_MAPPING$
+RESOURCE_MAPPING_PRIORITY$
+RESOURCE_STORAGE_POOL_MAPPING$
+RESOURCE_CAPABILITY$
+RESOURCE_INSTANCE_CAPABILITY$
+RESOURCE_IO_CALIBRATE$
+CDB_RESOURCE_PLAN$
+CDB_RESOURCE_PLAN_DIRECTIVE$
+TSM_SRC$
+TSM_DST$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SERVICE$
+EXP_SERVICE$
+CDB_SERVICE$
+DIR$MIGRATE_OPERATIONS
+DIR$SERVICE_OPERATIONS
+DIR$ESCALATE_OPERATIONS
+DIR$QUIESCE_OPERATIONS
+DIR$INSTANCE_ACTIONS
+DIR$RESONATE_OPERATIONS
+DIR$ALERT_HISTORY
+DIR$REASON_STRINGS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+DIR$DATABASE_ATTRIBUTES
+DIR$VICTIM_POLICY
+DIR$NODE_ATTRIBUTES
+DIR$SERVICE_ATTRIBUTES
+SVCOBJ_ACCESS_ATTR$
+CODEAUTH$
+_default_auditing_options_
+AUDIT$
+AUD_POLICY$
+AUD_OBJECT_OPT$
+AUDIT_NG$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+AUD_CONTEXT$
+SYSTEM_PRIVILEGE_MAP
+TABLE_PRIVILEGE_MAP
+USER_PRIVILEGE_MAP
+STMT_AUDIT_OPTION_MAP
+USER_HISTORY$
+RLS$
+RLS_SC$
+RLS_GRP$
+RLS_CTX$
+RLS_CSA$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+RADM$
+RADM_MC$
+RADM_PE$
+RADM_FPTM$
+RADM_FPTM_LOB$
+RADM_TD$
+RADM_CD$
+AUD$
+FGA$
+FGACOL$
+FGA_LOG$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+APPROLE$
+ENC$
+PROXY_INFO$
+PROXY_ROLE_INFO$
+XS$VERIFIERS
+XS$PARAMETERS
+XSDB$SCHEMA_ACL
+ACLMV$
+ACLMVSUBTBL$
+ACLMVREFSTAT$
+ACLMV$_REFLOG
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+DEFAULT_PWD$
+DAM_PARAM_TAB$
+DAM_CONFIG_PARAM$
+DAM_LAST_ARCH_TS$
+DAM_CLEANUP_JOBS$
+DAM_CLEANUP_EVENTS$
+TSDP_SENSITIVE_DATA$
+AUX_STATS$
+CACHE_STATS_1$
+CACHE_STATS_0$
+ASSOCIATION$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+USTATS$
+STATS_TARGET$
+COL_USAGE$
+COL_GROUP_USAGE$
+MON_MODS$
+MON_MODS_ALL$
+WRI$_OPTSTAT_TAB_HISTORY
+WRI$_OPTSTAT_IND_HISTORY
+WRI$_OPTSTAT_AUX_HISTORY
+WRI$_OPTSTAT_OPR
+WRI$_OPTSTAT_OPR_TASKS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+OPTSTAT_HIST_CONTROL$
+OPTSTAT_USER_PREFS$
+OPT_FINDING$
+OPT_FINDING_OBJ$
+OPT_DIRECTIVE_OWN$
+OPT_DIRECTIVE$
+OPT_CALIBRATION_STATS$
+OPTSTAT_SNAPSHOT$
+EXP_HEAD$
+EXP_OBJ$
+EXP_STAT$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+DIR$
+ID_GENS$
+OID$
+TYPE$
+COLLECTION$
+ATTRIBUTE$
+METHOD$
+PARAMETER$
+RESULT$
+TYPEHIERARCHY$
+KOPM$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+VTABLE$
+OPBINDING$
+OPANCILLARY$
+OPARG$
+OPERATOR$
+INDTYPES$
+INDOP$
+INDARRAYTYPE$
+SECOBJ$
+JAVAOBJ$
+JAVASNM$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PARTCOL$
+TABPART$
+INDPART$
+SUBPARTCOL$
+TABSUBPART$
+INDSUBPART$
+TABCOMPART$
+INDCOMPART$
+PARTLOB$
+LOBFRAG$
+LOBCOMPPART$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+DEFSUBPART$
+DEFSUBPARTLOB$
+INDPART_PARAM$
+INSERT_TSN_LIST$
+SUMPARTLOG$
+SUMDELTA$
+SNAP_LOGDEP$
+SNAP_LOADERTIME$
+MLOG$
+SLOG$
+SNAP_XCMT$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SNAP$
+SNAP_REFTIME$
+MLOG_REFCOL$
+SNAP_REFOP$
+SNAP_COLMAP$
+SNAP_OBJCOL$
+REG_SNAP$
+SNAP_SITE$
+RGROUP$
+RGCHILD$
+STREAMS$_SPLIT_MERGE
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+STREAMS$_CAPTURE_SERVER
+STREAMS$_CAPTURE_PROCESS
+STREAMS$_APPLY_PROCESS
+STREAMS$_PROPAGATION_PROCESS
+STREAMS$_PROCESS_PARAMS
+STREAMS$_EXTRA_ATTRS
+STREAMS$_PREPARE_OBJECT
+STREAMS$_PREPARE_DDL
+STREAMS$_APPLY_MILESTONE
+STREAMS$_APPLY_PROGRESS
+STREAMS$_KEY_COLUMNS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+STREAMS$_DEF_PROC
+STREAMS$_RULES
+APPLY$_SOURCE_OBJ
+APPLY$_SOURCE_SCHEMA
+APPLY$_VIRTUAL_OBJ_CONS
+APPLY$_CONSTRAINT_COLUMNS
+APPLY$_DEST_OBJ
+APPLY$_DEST_OBJ_CMAP
+APPLY$_DEST_OBJ_OPS
+STREAMS$_STMT_HANDLERS
+STREAMS$_STMT_HANDLER_STMTS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+APPLY$_CHANGE_HANDLERS
+APPLY$_ERROR
+APPLY$_ERROR_HANDLER
+APPLY$_CONF_HDLR_COLUMNS
+APPLY$_TABLE_STATS
+APPLY$_PROCEDURE_STATS
+APPLY$_COORDINATOR_STATS
+APPLY$_SERVER_STATS
+APPLY$_READER_STATS
+APPLY$_BATCH_SQL_STATS
+APPLY$_CDR_INFO
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+APPLY$_AUTO_CDR_COLUMN_GROUPS
+STREAMS$_DEST_OBJS
+STREAMS$_DEST_OBJ_COLS
+STREAMS$_PRIVILEGED_USER
+STREAMS$_MESSAGE_RULES
+STREAMS$_MESSAGE_CONSUMERS
+STREAMS$_APPLY_SPILL_TXN
+STREAMS$_APPLY_SPILL_TXN_LIST
+FGR$_FILE_GROUPS
+FGR$_FILE_GROUP_VERSIONS
+FGR$_FILE_GROUP_EXPORT_INFO
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+FGR$_FILE_GROUP_FILES
+FGR$_TABLESPACE_INFO
+FGR$_TABLE_INFO
+RULESET$
+LOG$
+RECO_SCRIPT$
+RECO_SCRIPT_PARAMS$
+RECO_SCRIPT_BLOCK$
+RECO_SCRIPT_ERROR$
+COMPARISON$
+COMPARISON_COL$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+COMPARISON_SCAN$
+COMPARISON_SCAN_VAL$
+COMPARISON_ROW_DIF$
+STREAMS$_COMPONENT
+STREAMS$_COMPONENT_LINK
+STREAMS$_COMPONENT_PROP
+STREAMS$_DATABASE
+XSTREAM$_SERVER
+XSTREAM$_SUBSET_RULES
+XSTREAM$_SYSGEN_OBJS
+XSTREAM$_PARAMETERS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+XSTREAM$_DML_CONFLICT_HANDLER
+XSTREAM$_DML_CONFLICT_COLUMNS
+XSTREAM$_REPERROR_HANDLER
+XSTREAM$_HANDLE_COLLISIONS
+XSTREAM$_SERVER_CONNECTION
+XSTREAM$_DDL_CONFLICT_HANDLER
+XSTREAM$_MAP
+GOLDENGATE$_PRIVILEGES
+XSTREAM$_PRIVILEGES
+REPL$_DBNAME_MAPPING
+RMTAB$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+REPL$_PROCESS_EVENTS
+GOLDENGATE$_CONTAINER_RULES
+AW$
+PS$
+AW_OBJ$
+AW_PROP$
+AW_TRACK$
+AW_PRG$
+OLAP_MAPPINGS$
+OLAP_MODELS$
+OLAP_MODEL_PARENTS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+OLAP_MODEL_ASSIGNMENTS$
+OLAP_CALCULATED_MEMBERS$
+OLAP_SYNTAX$
+OLAP_DESCRIPTIONS$
+OLAP_CUBE_BUILD_PROCESSES$
+OLAP_AW_VIEWS$
+OLAP_AW_VIEW_COLUMNS$
+OLAP_MEASURE_FOLDERS$
+OLAP_MEAS_FOLDER_CONTENTS$
+OLAP_AW_DEPLOYMENT_CONTROLS$
+OLAP_IMPL_OPTIONS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+OLAP_MULTI_OPTIONS$
+OLAP_METADATA_DEPENDENCIES$
+OLAP_CUBE_DIMENSIONS$
+OLAP_DIM_LEVELS$
+OLAP_ATTRIBUTES$
+OLAP_ATTRIBUTE_VISIBILITY$
+OLAP_HIERARCHIES$
+OLAP_HIER_LEVELS$
+OLAP_CUBES$
+OLAP_MEASURES$
+OLAP_DIMENSIONALITY$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+OLAP_TAB$
+OLAP_TAB_COL$
+OLAP_TAB_HIER$
+OLAP_METADATA_PROPERTIES$
+SUM$
+SUMDETAIL$
+SUMINLINE$
+SUMKEY$
+SUMAGG$
+SUMJOIN$
+SUMDEP$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SUMPRED$
+SUMQB$
+HIER$
+HIERLEVEL$
+DIM$
+DIMLEVEL$
+DIMLEVELKEY$
+DIMJOINKEY$
+DIMATTR$
+SYNCREF$_GROUPS
+SYNCREF$_TABLE_INFO
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SYNCREF$_OBJECTS
+SYNCREF$_PARTN_OPS
+SYNCREF$_GROUP_STATUS
+SYNCREF$_OBJECT_STATUS
+SYNCREF$_STEP_STATUS
+SYNCREF$_LOG_EXCEPTIONS
+SYNCREF$_PARAMETERS
+SYNCREF$_ER_REFGRPS
+SYNCREF$_SOFT_ERRORS
+SYNCREF$_STLOG_STATS
+REDEF$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+REDEF_OBJECT$
+REDEF_OBJECT_BACKUP$
+REDEF_DEP_ERROR$
+REDEF_STATUS$
+REDEF_TRACK$
+MV_REFRESH_USAGE_STATS$
+PTT_FEATURE$
+INCEXP
+INCVID
+INCFIL
+EXPACT$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+NOEXP$
+EXPPKGOBJ$
+EXPPKGACT$
+EXPDEPOBJ$
+EXPDEPACT$
+EXPIMP_TTS_CT$
+METAVIEW$
+METAFILTER$
+METAXSL$
+METAXSLPARAM$
+METAXSLPARAMDESC$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+METASTYLESHEET
+METASCRIPT$
+METASCRIPTFILTER$
+METANAMETRANS$
+METAPATHMAP$
+IMPCALLOUTREG$
+METAAUDIT$
+EXTERNAL_TAB$
+EXTERNAL_LOCATION$
+MODEL$
+MODELTAB$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+MODELATT$
+MODELSET$
+MODELPART$
+MODELPARTCOL$
+MODELXFM$
+MODELALG$
+LOGMNR_BUILDLOG
+LOGMNRG_SEED$
+LOGMNRG_SEED2$
+LOGMNRG_DICTIONARY$
+LOGMNRG_OBJ$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+LOGMNRG_TAB$
+LOGMNRG_COL$
+LOGMNRG_ATTRCOL$
+LOGMNRG_TS$
+LOGMNRG_IND$
+LOGMNRG_USER$
+LOGMNRG_TABPART$
+LOGMNRG_TABSUBPART$
+LOGMNRG_TABCOMPART$
+LOGMNRG_TYPE$
+LOGMNRG_COLTYPE$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+LOGMNRG_ATTRIBUTE$
+LOGMNRG_LOB$
+LOGMNRG_CON$
+LOGMNRG_CONTAINER$
+LOGMNRG_CDEF$
+LOGMNRG_CCOL$
+LOGMNRG_ICOL$
+LOGMNRG_LOBFRAG$
+LOGMNRG_INDPART$
+LOGMNRG_INDSUBPART$
+LOGMNRG_INDCOMPART$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+LOGMNRG_LOGMNR_BUILDLOG
+LOGMNRG_NTAB$
+LOGMNRG_OPQTYPE$
+LOGMNRG_SUBCOLTYPE$
+LOGMNRG_KOPM$
+LOGMNRG_PROPS$
+LOGMNRG_ENC$
+LOGMNRG_REFCON$
+LOGMNRG_IDNSEQ$
+LOGMNRG_PARTOBJ$
+LOGMNRG_SHARD_TS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+DST$AFFECTED_TABLES
+DST$ERROR_TABLE
+DST$TRIGGER_TABLE
+SYS_FBA_FA
+SYS_FBA_TSFA
+SYS_FBA_TRACKEDTABLES
+SYS_FBA_PARTITIONS
+SYS_FBA_USERS
+SYS_FBA_BARRIERSCN
+SYS_FBA_DL
+SYS_FBA_CONTEXT
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SYS_FBA_CONTEXT_AUD
+SYS_FBA_CONTEXT_LIST
+SYS_FBA_APP
+SYS_FBA_APP_TABLES
+SYS_FBA_COLS
+SYS_FBA_PERIOD
+CLI_LOG$
+CLI_TAB$
+CLI_INST$
+CLI_PART$
+CLI_TS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+REGISTRY$
+REGISTRY$SCHEMAS
+REGISTRY$LOG
+REGISTRY$UPG_SUMMARY
+REGISTRY$ERROR
+REGISTRY$HISTORY
+REGISTRY$PROGRESS
+REGISTRY$DEPENDENCIES
+REGISTRY$DATABASE
+REGISTRY$UPG_RESUME
+REGISTRY$BACKPORTS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+TRANSFORMATIONS$
+ATTRIBUTE_TRANSFORMATIONS$
+NEW_LOST_WRITE_DATAFILES$
+NEW_LOST_WRITE_EXTENTS$
+NEW_LOST_WRITE_SHADOWS$
+HCS_DIM$
+HCS_DIM_ATTR$
+HCS_DIM_LVL_KEY$
+HCS_DIM_LVL_KEY_ATTR$
+HCS_DIM_DTM_ATTR$
+HCS_DIM_LVL$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+HCS_LVL_ORD$
+HCS_HIERARCHY$
+HCS_HR_LVL$
+HCS_HR_LVL_ID$
+HCS_HIER_ATTR$
+HCS_HIER_COL$
+HCS_ANALYTIC_VIEW$
+HCS_AV_KEY$
+HCS_AV_DIM$
+HCS_AV_MEAS$
+HCS_AV_HIER$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+HCS_AV_COL$
+HCS_AV_LVL$
+HCS_AV_LVLGRP$
+HCS_LVLGRP_LVLS$
+HCS_MEASLST_MEASURES$
+HCS_CLSFCTN$
+HCS_AV_CLSFCTN$
+HCS_SRC$
+HCS_SRC_COL$
+HCS_DIM_JOIN_PATH$
+HCS_JOIN_COND_ELEM$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+HCS_HIER_JOIN_PATH$
+AV_DUAL
+AUDIT_ACTIONS
+UNIFIED_MISC_AUDITED_ACTIONS
+ALL_UNIFIED_AUDIT_ACTIONS
+ILM$
+COMPRESSION_STAT$
+ILMPOLICY$
+ILMOBJ$
+ILM_EXECUTION$
+ILM_EXECUTIONDETAILS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ILM_RESULTS$
+ILM_PARAM$
+ILM_RESULT_STAT$
+ILM_DEPENDANT_OBJ$
+ILM_DEP_EXECUTIONDETAILS$
+ILM_CONCURRENCY$
+HEAT_MAP_STAT$
+HEAT_MAP_EXTENT_STAT$
+COLUMN_STAT$
+ADO_IMSEGSTAT$
+ADO_IMSTAT$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ADO_IMTASKS$
+ADO_IMSEGTASKDETAILS$
+ADO_IMPARAM$
+WRI$_SEGADV_ATTRIB
+WRP$_REPORTS_CONTROL
+TSDP_SOURCE$
+TSDP_SENSITIVE_TYPE$
+TSDP_POLICY$
+TSDP_SUBPOL$
+TSDP_CONDITION$
+TSDP_PARAMETER$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+TSDP_ASSOCIATION$
+TSDP_PROTECTION$
+TSDP_FEATURE_POLICY$
+TSDP_ERROR$
+DBA_SENSITIVE_DATA_TBL
+DBA_TSDP_POLICY_PROTECTION_TBL
+TRANSACTION_BACKOUT_STATE$
+TRANSACTION_BACKOUT_REPORT$
+WRI$_SEGADV_OBJLIST
+WRI$_SEGADV_CNTRLTAB
+WRI$_HEATMAP_TOP_OBJECTS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_TOPN_METADATA
+WRI$_EMX_FILES
+UTL_RECOMP_SKIP_LIST
+RULE_SET_IEUAC$
+RULE_SET$
+RULE$
+RULE_MAP$
+RULE_EC$
+REC_TAB$
+REC_VAR$
+RULE_SET_EE$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+RULE_SET_TE$
+RULE_SET_VE$
+RULE_SET_RE$
+RULE_SET_ROR$
+RULE_SET_FOB$
+RULE_SET_NL$
+SYS_IOT_OVER_7961
+RULE_SET_RDEP$
+SYS_IOT_OVER_7967
+SYS_IOT_OVER_7971
+SYS_IOT_OVER_7974
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+FGA_LOG$FOR_EXPORT_TBL
+AUDTAB$TBS$FOR_EXPORT_TBL
+INVALIDATION_REGISTRY$
+SYS_IOT_OVER_8180
+CHNF$_CLAUSE_DEPENDENTS
+CHNF$_QUERY_OBJECT
+CHNF$_REG_QUERIES
+CHNF$_QUERIES
+CHNF$_QUERY_BINDS
+SYS_IOT_OVER_8215
+CHNF$_QUERY_DEPENDENCIES
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+CHNFDIRECTLOAD$
+CPOOL$
+SSCR_CAP$
+SSCR_RES$
+REG$
+LOC$
+AQ$_REPLAY_INFO
+AQ$_QUEUE_TABLE_AFFINITIES
+AQ$_SUBSCRIBER_TABLE
+AQ$_SCHEDULES
+AQ$_MESSAGE_TYPES
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+AQ$_PROPAGATION_STATUS
+AQ$_PENDING_MESSAGES
+AQ$_QUEUE_STATISTICS
+AQ$_PUBLISHER
+AQ$_QUEUE_SHARDS
+AQ$_QUEUE_PARTITION_MAP
+AQ$_DEQUEUE_LOG_PARTITION_MAP
+AQ$_E_QUEUE_PARTITION_MAP
+AQ$_DURABLE_SUBS
+AQ$_QUEUE_PARAMS
+AQ$_SHARD_MAP
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SYS_IOT_OVER_8677
+WRI$_ADV_DEFINITIONS
+WRI$_ADV_DEF_PARAMETERS
+WRI$_ADV_DEF_EXEC_TYPES
+WRI$_ADV_TASKS
+WRI$_ADV_PARAMETERS
+WRI$_ADV_EXECUTIONS
+WRI$_ADV_EXEC_PARAMETERS
+WRI$_ADV_OBJECTS
+WRI$_ADV_FINDINGS
+WRI$_ADV_INST_FDG
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_ADV_RECOMMENDATIONS
+WRI$_ADV_ACTIONS
+WRI$_ADV_RATIONALE
+WRI$_ADV_REC_ACTIONS
+WRI$_ADV_DIRECTIVE_DEFS
+WRI$_ADV_DIRECTIVE_META
+WRI$_ADV_DIRECTIVE_INSTANCES
+WRI$_ADV_JOURNAL
+WRI$_ADV_MESSAGE_GROUPS
+WRI$_ADV_SQLT_PLAN_HASH
+WRI$_ADV_SQLT_PLAN_STATS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_ADV_SQLT_PLANS
+WRI$_ADV_USAGE
+WRI$_ADV_ADDM_TASKS
+WRI$_ADV_ADDM_INST
+WRI$_ADV_ADDM_FDG
+WRI$_ADV_ADDM_TODO
+WRI$_ADV_AI_COL_USAGE
+SCHEDULER$_DBMSJOB_MAP
+SCHEDULER$_PROGRAM
+SCHEDULER$_CLASS
+SCHEDULER$_JOB
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SCHEDULER$_SAVED_OIDS
+SCHEDULER$_LWJOB_OBJ
+SCHEDULER$_LIGHTWEIGHT_JOB
+SCHEDULER$_JOB_ARGUMENT
+SCHEDULER$_WINDOW
+SCHEDULER$_PROGRAM_ARGUMENT
+SCHEDULER$_SRCQ_INFO
+SCHEDULER$_SRCQ_MAP
+SCHEDULER$_EVTQ_SUB
+SCHEDULER$_EVENT_LOG
+SCHEDULER$_JOB_RUN_DETAILS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SCHEDULER$_JOB_OUTPUT
+SCHEDULER$_JOB_OUT_ARGS
+SCHEDULER$_WINDOW_DETAILS
+SCHEDULER$_WINDOW_GROUP
+SCHEDULER$_WINGRP_MEMBER
+SCHEDULER$_SCHEDULE
+SCHEDULER$_CHAIN
+SCHEDULER$_STEP
+SCHEDULER$_STEP_STATE
+SCHEDULER$_GLOBAL_ATTRIBUTE
+SCHEDULER$_CREDENTIAL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SCHEDULER$_RJOB_SRC_DB_INFO
+SCHEDULER$_REMOTE_DBS
+SCHEDULER$_REMOTE_JOB_STATE
+SCHEDULER$_FILE_WATCHER
+SCHEDULER$_FILEWATCHER_HISTORY
+SCHEDULER$_FILEWATCHER_RESEND
+SCHEDULER$_NOTIFICATION
+SCHEDULER$_DESTINATIONS
+SCHEDULER$_JOB_DESTINATIONS
+SCHEDULER$_RESOURCES
+SCHEDULER$_CONSTRAINTS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SCHEDULER$_CONSTRAINTS_STATS
+SCHEDULER$_LISTENERADDRESSES
+KU_UTLUSE
+KU$_USER_MAPPING_VIEW_TBL
+KU_NOEXP_TAB
+CRC$_RESULT_CACHE_STATS
+WRI$_DBU_FEATURE_USAGE
+WRI$_DBU_FEATURE_METADATA
+WRI$_DBU_HIGH_WATER_MARK
+WRI$_DBU_HWM_METADATA
+WRI$_DBU_USAGE_SAMPLE
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_DBU_CPU_USAGE
+WRI$_DBU_CPU_USAGE_SAMPLE
+WRI$_ALERT_OUTSTANDING
+WRI$_ALERT_HISTORY
+WRI$_ALERT_THRESHOLD
+WRI$_ALERT_THRESHOLD_LOG
+KET$_AUTOTASK_STATUS
+KET$_CLIENT_CONFIG
+KET$_CLIENT_TASKS
+ATSK$_SCHEDULE_CONTROL
+WRI$_TRACING_ENABLED
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_AGGREGATION_ENABLED
+WRI$_ADV_SQLT_BINDS
+WRI$_ADV_SQLT_STATISTICS
+WRI$_ADV_SQLT_RTN_PLAN
+WRI$_SQLSET_DEFINITIONS
+WRI$_SQLSET_REFERENCES
+WRI$_SQLSET_STATEMENTS
+WRI$_SQLSET_PLANS
+WRI$_SQLSET_STATISTICS
+WRI$_SQLSET_MASK
+WRI$_SQLSET_PLAN_LINES
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_SQLSET_BINDS
+WRI$_SQLSET_WORKSPACE
+WRI$_SQLSET_WORKSPACE_PLANS
+WRI$_SQLMON_USAGE
+WRI$_INDEX_USAGE
+UMF$_TOPOLOGY
+UMF$_REGISTRATION
+UMF$_LINK
+UMF$_SERVICE
+SQL$_DATAPUMP_TBL
+SQL$TEXT_DATAPUMP_TBL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SQLOBJ$_DATAPUMP_TBL
+SQLOBJ$PLAN_DATAPUMP_TBL
+SQLOBJ$DATA_DATAPUMP_TBL
+SQLOBJ$AUXDATA_DATAPUMP_TBL
+WRR$_FILTERS
+WRR$_CAPTURES
+WRR$_CAPTURE_BUCKETS
+WRR$_CAPTURE_STATS
+WRR$_CAPTURE_UC_GRAPH
+WRR$_CAPTURE_FILES
+WRR$_CAPTURE_SQL_TMP
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRR$_CAPTURE_SQLTEXT
+WRR$_CAPTURE_LONG_SQLTEXT
+WRR$_CAPTURE_SCHEMA_INFO_TMP
+WRR$_CAPTURE_SCHEMA_INFO
+WRR$_REPLAYS
+WRR$_REPLAY_STATS
+WRR$_REPLAY_DIV_SUMMARY
+WRR$_REPLAY_DIVERGENCE
+WRR$_REPLAY_UC_GRAPH
+WRR$_COMMIT_FIRST_CALL_SCN
+WRR$_REPLAY_CALL_INFO
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRR$_ASREPLAY_DATA
+WRR$_REPLAY_SEQ_DATA
+WRR$_REPLAY_DATA
+WRR$_CONNECTION_MAP
+WRR$_USER_MAP
+WRR$_REPLAY_SQL_TEXT
+WRR$_REPLAY_SQL_BINDS
+WRR$_SEQUENCE_EXCEPTIONS
+WRR$_COMPONENT_TIMING
+WRR$_REPLAY_CALL_FILTER
+WRR$_REPLAY_FILTER_SET
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRR$_REPLAY_DEP_GRAPH
+WRR$_REPLAY_COMMITS
+WRR$_REPLAY_REFERENCES
+WRR$_REPLAY_DIRECTORY
+WRR$_REPLAY_SCHEDULES
+WRR$_SCHEDULE_CAPTURES
+WRR$_SCHEDULE_ORDERING
+WRR$_FILE_ID_MAP
+WRR$_WORKLOAD_GROUPS
+WRR$_REPLAY_LOGIN_QUEUE
+WRR$_REPLAY_CONN_DATA
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRR$_CAPTURE_FILE_DETAILS
+WRR$_REPLAY_FILES
+WRR$_REPLAY_INSTANCES
+WRR$_REPLAY_GROUP_ASSIGNMENTS
+WRR$_WORKLOAD_SESSIONS
+WRR$_WORKLOAD_EX_OBJECTS
+WRR$_REPLAY_CLIENTS
+WRR$_REPLAY_TRACKED_COMMITS
+WRR$_REPLAY_SQL_MAP
+WI$_JOB
+WI$_TEMPLATE
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WI$_STATEMENT
+WI$_OBJECT
+WI$_CAPTURE_FILE
+WI$_EXECUTION_ORDER
+WI$_FREQUENT_PATTERN
+WI$_FREQUENT_PATTERN_ITEM
+WI$_FREQUENT_PATTERN_METADATA
+WRI$_ADV_SQLW_SUM
+WRI$_ADV_SQLW_STMTS
+WRI$_ADV_SQLW_TABLES
+WRI$_ADV_SQLW_TABVOL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_ADV_SQLW_COLVOL
+WRI$_ADV_SQLA_MAP
+WRI$_ADV_SQLA_SUM
+WRI$_ADV_SQLA_STMTS
+WRI$_ADV_SQLA_TABLES
+WRI$_ADV_SQLA_TABVOL
+WRI$_ADV_SQLA_COLVOL
+WRI$_ADV_SQLA_TMP
+WRI$_ADV_SQLA_FAKE_REG
+DBMS_PARALLEL_EXECUTE_TASK$
+DBMS_PARALLEL_EXECUTE_CHUNKS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+DBFS$_STORES
+DBFS$_MOUNTS
+DBFS$_CLIENTS
+DBFS$_STATS
+DBFS_SFS$_TAB
+DBFS_SFS$_VOL
+DBFS_SFS$_SNAP
+DBFS_SFS$_FS
+DBFS_SFS$_FST
+DBFS_SFS$_FSTP
+DBFS_SFS$_FSTO
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+DBFS_HS$_FS
+DBFS_HS$_PROPERTY
+DBFS_HS$_SFLOCATORTABLE
+DBFS_HS$_BACKUPFILETABLE
+DBFS_HS$_CONTENTFNMAPTBL
+DBFS_HS$_STORECOMMANDS
+DBFS_HS$_STOREID2POLICYCTX
+DBFS_HS$_STOREPROPERTIES
+DBFS_HS$_STOREIDTABLE
+XS$WORKSPACE
+XS$TENANT
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+XS$OBJ
+XS$PRIN
+XS$ROLE_GRANT
+XS$PROXY_ROLE
+XS$SECCLS
+XS$SECCLS_H
+XS$PRIV
+XS$AGGR_PRIV
+XS$ACL
+XS$ACE
+XS$ACE_PRIV
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+XS$DSEC
+XS$POLICY_PARAM
+XS$ACL_PARAM
+XS$ATTR_SEC
+XS$INSTSET_LIST
+XS$INSTSET_RULE
+XS$INSTSET_ACL
+XS$INSTSET_INH
+XS$INSTSET_INH_KEY
+XS$OLAP_POLICY
+XS$ROLESET
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+XS$ROLESET_ROLES
+XS$NSTMPL
+XS$NSTMPL_ATTR
+RXS$SESSIONS
+RXS$SESSION_ROLES
+RXS$SESSION_APPNS
+XS$CACHE_ACTIONS
+XS$CACHE_DELETE
+NACL$_HOST
+NACL$_WALLET
+NACL$_NAME_MAP
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PRIV_CAPTURE$
+CAPTURE_RUN_LOG$
+CAPTURED_PRIV$
+PRIV_USED_PATH$
+PRIV_UNUSED$
+PRIV_UNUSED_PATH$
+UNUSED_GRANT$
+WRR$_MASKING_DEFINITION
+WRR$_MASKING_PARAMETERS
+WRI$_STS_GRANULES
+WRI$_STS_SENSITIVE_SQL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_MASKING_SCRIPT_PROGRESS
+WRI$_STS_MASKING_STEP_PROGRESS
+WRR$_MASKING_FILE_PROGRESS
+WRR$_MASKING_BIND_CACHE
+WRI$_STS_MASKING_ERRORS
+WRI$_STS_MASKING_EXCEPTIONS
+OPATCH_XML_INV
+OPATCH_XINV_TAB
+OPATCH_INST_JOB
+OPATCH_INST_PATCH
+OPATCH_SQL_PATCHES
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+HANG_MANAGER_PARAMETERS
+MVREF$_STATS
+MVREF$_RUN_STATS
+MVREF$_CHANGE_STATS
+MVREF$_STMT_STATS
+MVREF$_STATS_SYS_DEFAULTS
+MVREF$_STATS_PARAMS
+LINK_SOURCES$
+LINK_LOGONS$
+EXTERNAL_SCN_ACTIVITY$
+IM_JOINGROUP$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+IM_DOMAIN$
+SYSDBIMFS_METADATA$
+SYSDBIMFSSEG$
+SYSDBIMFS$
+SYSDBIMFSDBA$
+IM_IME$
+WRH$_FILESTATXS_BL
+WRH$_TEMPSTATXS
+WRH$_DATAFILE
+WRH$_TEMPFILE
+WRH$_COMP_IOSTAT
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_IOSTAT_FUNCTION
+WRH$_IOSTAT_FUNCTION_NAME
+WRH$_IOSTAT_FILETYPE
+WRH$_IOSTAT_FILETYPE_NAME
+WRH$_IOSTAT_DETAIL
+WRH$_SQLSTAT_BL
+WRH$_SQLTEXT
+WRI$_SQLTEXT_REFCOUNT
+WRH$_SQL_SUMMARY
+WRH$_SQL_PLAN
+WRH$_SQL_BIND_METADATA
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_OPTIMIZER_ENV
+WRH$_SYSTEM_EVENT_BL
+WRH$_CON_SYSTEM_EVENT_BL
+WRH$_EVENT_NAME
+WRH$_LATCH_NAME
+WRH$_BG_EVENT_SUMMARY
+WRH$_CHANNEL_WAITS
+WRH$_WAITSTAT_BL
+WRH$_ENQUEUE_STAT
+WRH$_LATCH_BL
+WRH$_LATCH_CHILDREN_BL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_LATCH_PARENT_BL
+WRH$_LATCH_MISSES_SUMMARY_BL
+WRH$_EVENT_HISTOGRAM_BL
+WRH$_MUTEX_SLEEP
+WRH$_LIBRARYCACHE
+WRH$_DB_CACHE_ADVICE_BL
+WRH$_BUFFER_POOL_STATISTICS
+WRH$_ROWCACHE_SUMMARY_BL
+WRH$_SGA
+WRH$_SGASTAT_BL
+WRH$_PGASTAT
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_PROCESS_MEMORY_SUMMARY
+WRH$_RESOURCE_LIMIT
+WRH$_SHARED_POOL_ADVICE
+WRH$_STREAMS_POOL_ADVICE
+WRH$_SQL_WORKAREA_HISTOGRAM
+WRH$_PGA_TARGET_ADVICE
+WRH$_SGA_TARGET_ADVICE
+WRH$_MEMORY_TARGET_ADVICE
+WRH$_MEMORY_RESIZE_OPS
+WRH$_INSTANCE_RECOVERY
+WRH$_RECOVERY_PROGRESS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_JAVA_POOL_ADVICE
+WRH$_THREAD
+WRH$_SYSSTAT_BL
+WRH$_CON_SYSSTAT_BL
+WRH$_IM_SEG_STAT_BL
+WRH$_IM_SEG_STAT_OBJ
+WRH$_SYS_TIME_MODEL_BL
+WRH$_CON_SYS_TIME_MODEL_BL
+WRH$_OSSTAT_BL
+WRH$_PARAMETER_BL
+WRH$_MVPARAMETER_BL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_STAT_NAME
+WRH$_OSSTAT_NAME
+WRH$_PARAMETER_NAME
+WRH$_PLAN_OPERATION_NAME
+WRH$_PLAN_OPTION_NAME
+WRH$_SQLCOMMAND_NAME
+WRH$_TOPLEVELCALL_NAME
+WRH$_UNDOSTAT
+WRH$_SEG_STAT_BL
+WRH$_SEG_STAT_OBJ
+WRH$_METRIC_NAME
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_SYSMETRIC_HISTORY_BL
+WRH$_SYSMETRIC_SUMMARY
+WRH$_CON_SYSMETRIC_HISTORY_BL
+WRH$_CON_SYSMETRIC_SUMMARY
+WRH$_SESSMETRIC_HISTORY
+WRH$_FILEMETRIC_HISTORY
+WRH$_WAITCLASSMETRIC_HISTORY
+WRH$_DLM_MISC_BL
+WRH$_CR_BLOCK_SERVER
+WRH$_CURRENT_BLOCK_SERVER
+WRH$_INST_CACHE_TRANSFER_BL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_ACTIVE_SESSION_HISTORY_BL
+WRH$_TABLESPACE_STAT_BL
+WRH$_LOG
+WRH$_MTTR_TARGET_ADVICE
+WRH$_TABLESPACE
+WRH$_TABLESPACE_SPACE_USAGE
+WRH$_SERVICE_NAME
+WRH$_SERVICE_STAT_BL
+WRH$_SERVICE_WAIT_CLASS_BL
+WRH$_SESS_TIME_STATS
+WRH$_STREAMS_CAPTURE
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_STREAMS_APPLY_SUM
+WRH$_BUFFERED_QUEUES
+WRH$_BUFFERED_SUBSCRIBERS
+WRH$_PERSISTENT_QUEUES
+WRH$_PERSISTENT_SUBSCRIBERS
+WRH$_RULE_SET
+WRH$_SESS_SGA_STATS
+WRH$_REPLICATION_TBL_STATS
+WRH$_REPLICATION_TXN_STATS
+WRH$_CELL_CONFIG
+WRH$_CELL_CONFIG_DETAIL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_ASM_DISKGROUP
+WRH$_ASM_DISKGROUP_STAT
+WRH$_ASM_BAD_DISK
+WRH$_CELL_GLOBAL_SUMMARY_BL
+WRH$_CELL_DISK_SUMMARY_BL
+WRH$_CELL_METRIC_DESC
+WRH$_CELL_GLOBAL_BL
+WRH$_CELL_IOREASON_NAME
+WRH$_CELL_IOREASON_BL
+WRH$_CELL_DB_BL
+WRH$_CELL_OPEN_ALERTS_BL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRI$_SCH_CONTROL
+WRI$_SCH_VOTES
+WRH$_RSRC_CONSUMER_GROUP
+WRH$_RSRC_PLAN
+WRH$_RSRC_METRIC
+WRH$_RSRC_PDB_METRIC
+WRH$_CLUSTER_INTERCON
+WRH$_IC_DEVICE_STATS
+WRH$_IC_CLIENT_STATS
+WRH$_MEM_DYNAMIC_COMP
+WRH$_INTERCONNECT_PINGS_BL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_DISPATCHER
+WRH$_SHARED_SERVER_SUMMARY
+WRH$_DYN_REMASTER_STATS
+WRH$_LMS_STATS
+WRH$_PERSISTENT_QMN_CACHE
+WRH$_ASM_DISK_STAT_SUMMARY_BL
+WRM$_WR_USAGE
+WRM$_DATABASE_INSTANCE
+WRM$_SNAPSHOT
+WRM$_SNAPSHOT_DETAILS
+WRM$_SNAP_ERROR
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRM$_BASELINE
+WRM$_COLORED_SQL
+WRM$_BASELINE_DETAILS
+WRM$_BASELINE_TEMPLATE
+WRM$_PDB_INSTANCE
+WRM$_PDB_IN_SNAP_BL
+WRM$_ACTIVE_PDBS_BL
+WRM$_WR_SETTINGS
+WRM$_TABLE_DEFAULT_SETTINGS
+WRM$_TABLE_SETTINGS
+WRM$_WR_CONTROL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_PROCESS_WAITTIME_BL
+WRH$_AWR_TEST_1_BL
+WRH$_SESS_NETWORK_BL
+WRW$_WAREHOUSE_CONFIG
+WRWS$_WAREHOUSE_REGISTRATION
+WRWC$_EXP_CONTROL
+WRW$_CLIENT_MAILPKG
+WRW$_SERVER_MAILPKG
+WRW$_CLIENT_DELIVERY_SVC
+SQL_TK_COLL_CHK$
+SQL_TK_ROW_CHK$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SQL_TK_REF_CHK$
+SQL_TK_TAB_DESC$
+OFSMTAB$
+OFSOTAB$
+OFSDTAB$
+OFSFTAB$
+BDSQL_USER_MAP
+WRI$_OPTSTAT_SYNOPSIS_PARTGRP
+WRI$_OPTSTAT_SYNOPSIS_HEAD$
+GG$_SUPPORTED_PACKAGES
+GG$_PROCEDURE_ANNOTATION
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+GG$_PROC_OBJECT_EXCLUSION
+GG$_PACKAGE_MAPPING
+STREAMS$_APPLY_SPILL_MESSAGES
+APPLY$_ERROR_TXN
+STREAMS$_INTERNAL_TRANSFORM
+NACL$_HOST_EXP_TBL
+NACL$_WALLET_EXP_TBL
+NACL$_ACE_EXP_TBL
+DBMS_LOCK_ALLOCATED
+DBMS_ALERT_INFO
+SCHEDULER$_EVENT_QTAB
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+AQ$_SCHEDULER$_EVENT_QTAB_S
+AQ$_SCHEDULER$_EVENT_QTAB_L
+SYS_IOT_OVER_19657
+SCHEDULER$_REMDB_JOBQTAB
+AQ$_SCHEDULER$_REMDB_JOBQTAB_S
+AQ$_SCHEDULER$_REMDB_JOBQTAB_L
+SYS_IOT_OVER_19691
+SCHEDULER_FILEWATCHER_QT
+AQ$_SCHEDULER_FILEWATCHER_QT_S
+AQ$_SCHEDULER_FILEWATCHER_QT_L
+SYS_IOT_OVER_19721
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ALERT_QT
+AQ$_ALERT_QT_S
+AQ$_ALERT_QT_L
+SYS_IOT_OVER_19776
+RPP$X$KCCDI
+RPP$X$KCCDI2
+RPP$X$KCCIC
+RPP$X$KCCPDB
+RPP$X$KCPDBINC
+RPP$X$KCCTS
+RPP$X$KCCFE
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+RPP$X$KCCFN
+RPP$X$KCVDF
+RPP$X$KCCTF
+RPP$X$KCVFH
+RPP$X$KCVFHTMP
+RPP$X$KCVFHALL
+RPP$X$KCCRT
+RPP$X$KCCLE
+RPP$X$KCCSL
+RPP$X$KCCTIR
+RPP$X$KCCOR
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+RPP$X$KCCLH
+RPP$X$KCCAL
+RPP$X$KCCBS
+RPP$X$KCCBP
+RPP$X$KCCBF
+RPP$X$KCCBL
+RPP$X$KCCBI
+RPP$X$KCCDC
+RPP$X$KCCPD
+RPP$X$KCCPA
+RPP$X$KCCPIC
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+RPP$X$KCCBLKCOR
+RPP$X$KCCCC
+RPP$X$KCCFC
+RPP$X$KCCRSR
+RPP$X$KCCTKH
+ROPP$X$KCCSDM
+ROPP$X$KCCFHXCP
+ROPP$X$PDBHISTORY
+ORA$PREPLUGIN_BACKUP_QTB
+AQ$_ORA$PREPLUGIN_BACKUP_QTB_S
+AQ$_ORA$PREPLUGIN_BACKUP_QTB_L
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SYS_IOT_OVER_20077
+HS$_FDS_CLASS
+HS$_FDS_INST
+HS$_BASE_CAPS
+HS$_CLASS_CAPS
+HS$_INST_CAPS
+HS$_BASE_DD
+HS$_CLASS_DD
+HS$_INST_DD
+HS$_CLASS_INIT
+HS$_INST_INIT
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+HS$_FDS_CLASS_DATE
+HS_BULKLOAD_VIEW_OBJ
+HS$_PARALLEL_METADATA
+HS_PARTITION_COL_NAME
+HS_PARTITION_COL_TYPE
+HS$_PARALLEL_PARTITION_DATA
+HS$_PARALLEL_HISTOGRAM_DATA
+HS$_PARALLEL_SAMPLE_DATA
+AQ$_MEM_MC
+AQ$_AQ$_MEM_MC_S
+AQ$_AQ$_MEM_MC_L
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+SYS_IOT_OVER_20296
+AQ_EVENT_TABLE
+AQ_PROP_TABLE
+AQ$_AQ_PROP_TABLE_S
+AQ$_AQ_PROP_TABLE_L
+SYS_IOT_OVER_20332
+CQN_EVENT_TABLE
+WRMS$_SNAPSHOT
+WRHS$_STAT_NAME
+WRHS$_PARAMETER_NAME
+WRHS$_EVENT_NAME
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRHS$_LATCH_NAME
+WRHS$_DATAFILE
+WRHS$_TEMPFILE
+WRHS$_SQLTEXT
+WRHS$_SQL_PLAN
+WRHS$_SEG_STAT_OBJ
+WRHS$_SERVICE_NAME
+WRHS$_METRIC_NAME
+WRHS$_SQL_BIND_METADATA
+WRHS$_OSSTAT_NAME
+WRHS$_OPTIMIZER_ENV
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRHS$_IOSTAT_FUNCTION_NAME
+WRHS$_IOSTAT_FILETYPE_NAME
+WRHS$_PLAN_OPERATION_NAME
+WRHS$_PLAN_OPTION_NAME
+WRHS$_SQLCOMMAND_NAME
+WRHS$_TOPLEVELCALL_NAME
+WRHS$_TABLESPACE
+WRHS$_CELL_METRIC_DESC
+WRHS$_CELL_IOREASON_NAME
+WRHS$_IM_SEG_STAT_OBJ
+SYS$SERVICE_METRICS_TAB
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+AQ$_SYS$SERVICE_METRICS_TAB_S
+AQ$_SYS$SERVICE_METRICS_TAB_L
+SYS_IOT_OVER_20491
+PDB_MON_EVENT_QTABLE$
+AQ$_PDB_MON_EVENT_QTABLE$_S
+AQ$_PDB_MON_EVENT_QTABLE$_L
+SYS_IOT_OVER_20656
+DDL_REQUESTS
+DDL_REQUESTS_PWD
+REGISTRY$SQLPATCH
+REGISTRY$SQLPATCH_RU_INFO
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+EPG$_AUTH
+JAVANAMESTATUS$
+JAVASNM_TMP$
+JAVA$JVM$STATUS
+JAVA$JVM$STEPS$DONE
+JAVA$RMJVM$AUX
+JAVA$RMJVM$AUX2
+JAVA$RMJVM$AUX3
+JAVA$RMJVM$AUX4
+JAVAJAR$
+JAVAJAROBJECTS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+JAVA$JVM$RUNTIME$PARAMETERS
+JAVA$JVM$RJBC
+JAVA$MC$
+JAVA$MC$DEPS
+JAVA$METHOD$METADATA
+JAVA$COMPILER$OPTIONS
+JAVA$RUNTIME$EXEC$USER$
+JAVANEGDEPS$
+JAVA$POLICY$
+JAVA$POLICY$SHARED$TABLE
+JAVA$PREFS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+AW$EXPRESS
+AW$AWMD
+AW$AWCREATE
+AW$AWCREATE10G
+AW$AWXML
+AW$AWREPORT
+DBMS_SQLPATCH_STATE
+DBMS_SQLPATCH_FILES
+AQ_SRVNTFN_TABLE_1
+WRI$_HEATMAP_TOP_TABLESPACES
+UTL_RECOMP_SORTED
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+EDITIONING_TYPES$
+ATEMPTAB$
+SQLLOG$
+SQLOBJ$
+SQLOBJ$DATA
+MAP_OBJECT
+CLUSTER_DATABASES
+CLUSTER_NODES
+CLUSTER_INSTANCES
+SVCOBJ$
+SVCOBJ_ACCESS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+FINALHIST$
+STATS_ADVISOR_FILTER_OBJ$
+STATS_ADVISOR_FILTER_OPR$
+STATS_ADVISOR_FILTER_RULE$
+OPT_SQLSTAT$
+MODELGTTRAW$
+SYS_MFBA_STAGE_RID
+SYS_MFBA_TRACKED_TXN
+SYS_MFBA_NROW
+SYS_MFBA_NCHANGE
+SYS_MFBA_NTCRV
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PSTUBTBL
+WRI$_ADV_ASA_RECO_DATA
+WRI$_HEATMAP_TOPN_DEP1
+WRI$_HEATMAP_TOPN_DEP2
+WRP$_REPORTS
+WRP$_REPORTS_DETAILS
+WRP$_REPORTS_TIME_BANDS
+PLAN_TABLE$
+RULE_SET_PR$
+RULE_SET_IOT$
+RULE_SET_ROP$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+RULE_SET_PTPDTY$
+CHNF$_CLAUSES
+CHNF$_GROUP_FILTER_IOT
+CHNF$_QUERY_DELTAS
+AQ$_SUBSCRIBER_LWM
+RECENT_RESOURCE_INCARNATIONS$
+WRI$_ADV_ADDM_PDBS
+KU$_LIST_FILTER_TEMP_2
+KU$_LIST_FILTER_TEMP
+DATA_PUMP_XPL_TABLE$
+KU$NOEXP_TAB
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+KU$_SHARD_DOMIDX_NAMEMAP
+WRI$_SQLSET_PLANS_TOCAP
+WRI$_SQLSET_STS_TOPACK
+WRR$_REPLAY_SCN_ORDER
+WRR$_REPLAY_COMMIT_REMAPPING
+WRR$_WORKLOAD_ATTRIBUTES
+WRR$_WORKLOAD_REPLAY_THREAD
+LTXID_TRANS
+KU$XKTFBUE
+WRH$_FILESTATXS
+WRH$_SQLSTAT
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_SYSTEM_EVENT
+WRH$_CON_SYSTEM_EVENT
+WRH$_WAITSTAT
+WRH$_LATCH
+WRH$_LATCH_CHILDREN
+WRH$_LATCH_PARENT
+WRH$_LATCH_MISSES_SUMMARY
+WRH$_EVENT_HISTOGRAM
+WRH$_DB_CACHE_ADVICE
+WRH$_ROWCACHE_SUMMARY
+WRH$_SGASTAT
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_SYSSTAT
+WRH$_CON_SYSSTAT
+WRH$_IM_SEG_STAT
+WRH$_SYS_TIME_MODEL
+WRH$_CON_SYS_TIME_MODEL
+WRH$_OSSTAT
+WRH$_PARAMETER
+WRH$_MVPARAMETER
+WRH$_SEG_STAT
+WRH$_SYSMETRIC_HISTORY
+WRH$_CON_SYSMETRIC_HISTORY
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_DLM_MISC
+WRH$_INST_CACHE_TRANSFER
+WRH$_ACTIVE_SESSION_HISTORY
+WRH$_TABLESPACE_STAT
+WRH$_SERVICE_STAT
+WRH$_SERVICE_WAIT_CLASS
+WRH$_CELL_GLOBAL_SUMMARY
+WRH$_CELL_DISK_SUMMARY
+WRH$_CELL_GLOBAL
+WRH$_CELL_IOREASON
+WRH$_CELL_DB
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+WRH$_CELL_OPEN_ALERTS
+WRH$_INTERCONNECT_PINGS
+WRH$_ASM_DISK_STAT_SUMMARY
+WRM$_PDB_IN_SNAP
+WRM$_ACTIVE_PDBS
+WRH$_PROCESS_WAITTIME
+WRH$_AWR_TEST_1
+WRH$_SESS_NETWORK
+ODCI_SECOBJ$
+ODCI_WARNINGS$
+ODCI_PMO_ROWIDS$
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+XS$VALIDATION_TABLE
+WRI$_OPTSTAT_SYNOPSIS$
+WRI$_OPTSTAT_HISTHEAD_HISTORY
+WRI$_OPTSTAT_HISTGRM_HISTORY
+TTS_ERROR$
+STREAMS$_APPLY_SPILL_MSGS_PART
+STREAMS$_COMPONENT_IN
+STREAMS$_COMPONENT_LINK_IN
+STREAMS$_COMPONENT_PROP_IN
+STREAMS$_COMPONENT_STAT_IN
+STREAMS$_COMPONENT_EVENT_IN
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+STREAMS$_LOCAL_FINDINGS_IN
+STREAMS$_LOCAL_RECS_IN
+STREAMS$_LOCAL_ACTIONS_IN
+STREAMS$_COMPONENT_STAT_OUT
+STREAMS$_PATH_STAT_OUT
+STREAMS$_PATH_BOTTLENECK_OUT
+AQ$_SCHEDULER$_EVENT_QTAB_T
+AQ$_SCHEDULER$_EVENT_QTAB_H
+AQ$_SCHEDULER$_EVENT_QTAB_G
+AQ$_SCHEDULER$_EVENT_QTAB_I
+AQ$_SCHEDULER$_REMDB_JOBQTAB_T
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+AQ$_SCHEDULER$_REMDB_JOBQTAB_H
+AQ$_SCHEDULER$_REMDB_JOBQTAB_G
+AQ$_SCHEDULER$_REMDB_JOBQTAB_I
+AQ$_SCHEDULER_FILEWATCHER_QT_T
+AQ$_SCHEDULER_FILEWATCHER_QT_H
+AQ$_SCHEDULER_FILEWATCHER_QT_G
+AQ$_SCHEDULER_FILEWATCHER_QT_I
+AQ$_ALERT_QT_T
+AQ$_ALERT_QT_H
+AQ$_ALERT_QT_G
+AQ$_ALERT_QT_I
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ROPP$X$KCCAL
+ROPP$X$KCCBS
+ROPP$X$KCCBP
+ROPP$X$KCCBF
+ROPP$X$KCCBL
+ROPP$X$KCCBI
+ROPP$X$KCCDC
+ROPP$X$KCCPD
+ROPP$X$KCCPA
+ROPP$X$KCCDI
+ROPP$X$KCCDI2
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ROPP$X$KCCIC
+ROPP$X$KCCPDB
+ROPP$X$KCPDBINC
+ROPP$X$KCCTS
+ROPP$X$KCCFE
+ROPP$X$KCCFN
+ROPP$X$KCVDF
+ROPP$X$KCCTF
+ROPP$X$KCVFH
+ROPP$X$KCVFHTMP
+ROPP$X$KCVFHALL
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ROPP$X$KCCRT
+ROPP$X$KCCLE
+ROPP$X$KCCSL
+ROPP$X$KCCTIR
+ROPP$X$KCCOR
+ROPP$X$KCCLH
+ROPP$X$KCCPIC
+ROPP$X$KCCBLKCOR
+ROPP$X$KCCCC
+ROPP$X$KCCFC
+ROPP$X$KCCRSR
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+ROPP$X$KCCTKH
+AQ$_ORA$PREPLUGIN_BACKUP_QTB_T
+AQ$_ORA$PREPLUGIN_BACKUP_QTB_H
+AQ$_ORA$PREPLUGIN_BACKUP_QTB_G
+AQ$_ORA$PREPLUGIN_BACKUP_QTB_I
+IMPDP_STATS
+KU$_DATAPUMP_MASTER_12_2
+KU$_DATAPUMP_MASTER_12_0
+KU$_DATAPUMP_MASTER_11_2
+KU$_DATAPUMP_MASTER_11_1_0_7
+KU$_DATAPUMP_MASTER_11_1
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+KU$_DATAPUMP_MASTER_10_1
+AQ$_AQ$_MEM_MC_T
+AQ$_AQ$_MEM_MC_H
+AQ$_AQ$_MEM_MC_G
+AQ$_AQ$_MEM_MC_I
+AQ$_AQ_PROP_TABLE_T
+AQ$_AQ_PROP_TABLE_H
+AQ$_AQ_PROP_TABLE_G
+AQ$_AQ_PROP_TABLE_I
+AQ$_SYS$SERVICE_METRICS_TAB_T
+AQ$_SYS$SERVICE_METRICS_TAB_H
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+AQ$_SYS$SERVICE_METRICS_TAB_G
+AQ$_SYS$SERVICE_METRICS_TAB_I
+DBMS_STATS_ID_MAP_TAB
+SPD_SCRATCH_TAB
+DBMS_STATS_OBJ_LIST_TAB
+AQ$_PDB_MON_EVENT_QTABLE$_T
+AQ$_PDB_MON_EVENT_QTABLE$_H
+AQ$_PDB_MON_EVENT_QTABLE$_G
+AQ$_PDB_MON_EVENT_QTABLE$_I
+SAM_SPARSITY_ADVICE
+UTL_RECOMP_ERRORS
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+UTL_RECOMP_COMPILED
+WRI$_REPT_FORMATS
+JAVA$CBOBJ$
+WRI$_REPT_COMPONENTS
+WRI$_REPT_REPORTS
+
+1534 lignes sÚlectionnÚes.
+
+SQL> SELECT COUNT(*)
+  2  FROM PATIENTS;
+FROM PATIENTS
+     *
+ERREUR Ó la ligne 2 :
+ORA-00942: Table ou vue inexistante
+
+
+SQL> SELECT COUNT(*)
+  2  FROM PATIENTS;
+FROM PATIENTS
+     *
+ERREUR Ó la ligne 2 :
+ORA-00942: Table ou vue inexistante
+
+
+SQL> SHOW USER;
+USER est "SYS"
+SQL> SELECT COUNT(*)
+  2  FROM HC.PATIENTS;
+
+  COUNT(*)
+----------
+         3
+
+SQL> SELECT
+  2  USERNAME,
+  3  ACTION_NAME,
+  4  OBJ_NAME,
+  5  TIMESTAMP
+  6  FROM DBA_AUDIT_TRAIL
+  7  ORDER BY TIMESTAMP DESC;
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+TEST_AUDIT           LOGOFF                                    28/11/26
+TEST_AUDIT           DELETE               PATIENTS             28/11/26
+TEST_AUDIT           UPDATE               PATIENTS             28/11/26
+TEST_AUDIT           SELECT               PATIENTS             28/11/26
+TEST_AUDIT           LOGON                                     28/11/26
+TEST_AUDIT           SELECT               DUAL                 28/11/26
+DR_ALAMI             LOGOFF                                    28/11/26
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX    28/11/26
+DR_ALAMI             SELECT               PATIENTS             28/11/26
+DR_ALAMI             LOGON                                     28/11/26
+DR_ALAMI             SELECT               DUAL                 28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RH_ADMIN             SELECT               PATIENTS             28/11/26
+RH_ADMIN             SELECT               MEDECINS             28/11/26
+RH_ADMIN             SELECT               DUAL                 28/11/26
+INF_BENALI           SELECT               DOSSIERS_MEDICAUX    28/11/26
+INF_BENALI           SELECT               PATIENTS             28/11/26
+INF_BENALI           SELECT               DUAL                 28/11/26
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX    28/11/26
+DR_ALAMI             SELECT               DUAL                 28/11/26
+HC                   SELECT               CONSULTATIONS        28/11/26
+HC                   SELECT               DOSSIERS_MEDICAUX    28/11/26
+HC                   SELECT               PATIENTS             28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+HC                   SELECT               MEDECINS             28/11/26
+HC                   SELECT               OBJ$                 28/11/26
+HC                   SELECT               EXTERNAL_TAB$        28/11/26
+HC                   SELECT               TAB$                 28/11/26
+HC                   SELECT               OBJ$                 28/11/26
+HC                   SELECT               SEG$                 28/11/26
+HC                   SELECT               TS$                  28/11/26
+HC                   SELECT               USER$                28/11/26
+HC                   SELECT               USER_EDITIONING$     28/11/26
+HC                   SELECT               USER_EDITIONING$     28/11/26
+HC                   SELECT               OBJ$                 28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+HC                   SELECT               USER$                28/11/26
+HC                   SELECT               _CURRENT_EDITION_OBJ 28/11/26
+HC                   SELECT               DEFERRED_STG$        28/11/26
+HC                   SELECT               OBJ$                 28/11/26
+HC                   SELECT               X$KSPPCV             28/11/26
+HC                   SELECT               X$KSPPI              28/11/26
+HC                   SELECT               IMSVC$               28/11/26
+HC                   SELECT               USER_TABLES          28/11/26
+HC                   SELECT               USER$                28/11/26
+HC                   SELECT               DUAL                 28/11/26
+TEST_AUDIT           SELECT               PATIENTS             28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+TEST_AUDIT           SELECT               IMSVC$               28/11/26
+TEST_AUDIT           SELECT               USER_TABLES          28/11/26
+TEST_AUDIT           SELECT               X$KSPPCV             28/11/26
+TEST_AUDIT           SELECT               USER$                28/11/26
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+TEST_AUDIT           SELECT               DEFERRED_STG$        28/11/26
+TEST_AUDIT           SELECT               _CURRENT_EDITION_OBJ 28/11/26
+TEST_AUDIT           SELECT               USER$                28/11/26
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+TEST_AUDIT           SELECT               USER_EDITIONING$     28/11/26
+TEST_AUDIT           SELECT               USER_EDITIONING$     28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+TEST_AUDIT           SELECT               USER$                28/11/26
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+TEST_AUDIT           SELECT               EXTERNAL_TAB$        28/11/26
+TEST_AUDIT           SELECT               TAB$                 28/11/26
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+TEST_AUDIT           SELECT               SEG$                 28/11/26
+TEST_AUDIT           SELECT               TS$                  28/11/26
+TEST_AUDIT           SELECT               X$KSPPI              28/11/26
+TEST_AUDIT           SELECT               DUAL                 28/11/26
+TEST_AUDIT           SELECT               PROFILE$             28/11/26
+TEST_AUDIT           SELECT               PROFILE$             28/11/26
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+TEST_AUDIT           SELECT               USER_ASTATUS_MAP     28/11/26
+TEST_AUDIT           SELECT               PROFNAME$            28/11/26
+TEST_AUDIT           SELECT               TS$                  28/11/26
+TEST_AUDIT           SELECT               TS$                  28/11/26
+TEST_AUDIT           SELECT               RESOURCE_GROUP_MAPPI 28/11/26
+                                          NG$
+
+TEST_AUDIT           SELECT               USER$                28/11/26
+TEST_AUDIT           SELECT               DBA_USERS            28/11/26
+TEST_AUDIT           SELECT               TS$                  28/11/26
+TEST_AUDIT           SELECT               DUAL                 28/11/26
+
+75 lignes sÚlectionnÚes.
+
+SQL> SELECT table_name
+  2  FROM all_tables
+  3  WHERE owner='HC';
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+CONSULTATIONS
+DOSSIERS_MEDICAUX
+MEDECINS
+PATIENTS
+
+SQL> COMMIT;
+
+Validation effectuÚe.
+
+SQL> SELECT banner_full FROM v$version;
+
+BANNER_FULL
+--------------------------------------------------------------------------------
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.3.0.0.0
+
+
+SQL> SHOW CON_NAME;
+
+CON_NAME
+------------------------------
+ORCLPDB
+SQL> SELECT VALUE
+  2  FROM V$OPTION
+  3  WHERE PARAMETER = 'Unified Auditing';
+
+VALUE
+----------------------------------------------------------------
+FALSE
+
+SQL> SPOOL audit_review.txt
+SQL> SHOW USER;
+USER est "SYS"
+SQL> SHOW CON_NAME;
+
+CON_NAME
+------------------------------
+ORCLPDB
+SQL> SHOW PARAMETER audit_trail;
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+audit_trail                          string      DB
+SQL>
+SQL> SELECT banner_full FROM v$version;
+
+BANNER_FULL
+--------------------------------------------------------------------------------
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.3.0.0.0
+
+
+SQL>
+SQL> SELECT table_name
+  2  FROM all_tables
+  3  WHERE owner = 'HC';
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+CONSULTATIONS
+DOSSIERS_MEDICAUX
+MEDECINS
+PATIENTS
+
+SQL>
+SQL> SELECT username, account_status
+  2  FROM dba_users
+  3  WHERE username IN ('HC','DR_ALAMI','RH_ADMIN',
+  4                     'INF_BENALI','TEST_AUDIT');
+
+USERNAME             ACCOUNT_STATUS
+-------------------- --------------------------------
+DR_ALAMI             OPEN
+HC                   OPEN
+TEST_AUDIT           OPEN
+INF_BENALI           OPEN
+RH_ADMIN             OPEN
+
+SQL>
+SQL> SELECT username, action_name, obj_name, timestamp
+  2  FROM dba_audit_trail
+  3  WHERE owner = 'HC'
+  4  ORDER BY timestamp DESC;
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX    28/11/26
+DR_ALAMI             SELECT               PATIENTS             28/11/26
+RH_ADMIN             SELECT               PATIENTS             28/11/26
+RH_ADMIN             SELECT               MEDECINS             28/11/26
+INF_BENALI           SELECT               DOSSIERS_MEDICAUX    28/11/26
+INF_BENALI           SELECT               PATIENTS             28/11/26
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX    28/11/26
+HC                   SELECT               CONSULTATIONS        28/11/26
+HC                   SELECT               DOSSIERS_MEDICAUX    28/11/26
+HC                   SELECT               PATIENTS             28/11/26
+HC                   SELECT               MEDECINS             28/11/26
+
+11 lignes sÚlectionnÚes.
+
+SQL> SPOOL OFF
+SQL> HOST cd
+C:\Users\RPC
+
+SQL> HOST cd %USERPROFILE%
+
+SQL> SPOOL C:\Users\RPC\Desktop\audit_review.txt
+SQL> SPOOL OFF
+SQL> SHOW USER;
+USER est "SYS"
+SQL> SHOW CON_NAME;
+
+CON_NAME
+------------------------------
+ORCLPDB
+SQL> SELECT *
+  2  FROM DBA_STMT_AUDIT_OPTS;
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+AUDIT_OPTION                             SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+
+
+CREATE SESSION                           BY ACCESS  BY ACCESS
+
+
+
+SELECT TABLE                             BY ACCESS  BY ACCESS
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+AUDIT_OPTION                             SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+
+
+
+UPDATE TABLE                             BY ACCESS  BY ACCESS
+
+
+
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+AUDIT_OPTION                             SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+DELETE TABLE                             BY ACCESS  BY ACCESS
+
+
+SQL> SELECT *
+  2  FROM DBA_PRIV_AUDIT_OPTS;
+
+USER_NAME
+--------------------------------------------------------------------------------
+PROXY_NAME
+--------------------------------------------------------------------------------
+PRIVILEGE                                SUCCESS    FAILURE
+---------------------------------------- ---------- ----------
+
+
+CREATE SESSION                           BY ACCESS  BY ACCESS
+
+
+SQL> SELECT *
+  2  FROM DBA_OBJ_AUDIT_OPTS
+  3  WHERE OWNER = 'HC';
+
+aucune ligne sÚlectionnÚe
+
+SQL> SELECT
+  2      USERNAME,
+  3      ACTION_NAME,
+  4      OBJ_NAME,
+  5      TIMESTAMP,
+  6      RETURNCODE
+  7  FROM DBA_AUDIT_TRAIL
+  8  ORDER BY TIMESTAMP DESC;
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           LOGOFF                                    28/11/26
+         0
+
+TEST_AUDIT           DELETE               PATIENTS             28/11/26
+         0
+
+TEST_AUDIT           UPDATE               PATIENTS             28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               PATIENTS             28/11/26
+         0
+
+TEST_AUDIT           LOGON                                     28/11/26
+         0
+
+TEST_AUDIT           SELECT               DUAL                 28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+DR_ALAMI             LOGOFF                                    28/11/26
+         0
+
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX    28/11/26
+         0
+
+DR_ALAMI             SELECT               PATIENTS             28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+DR_ALAMI             LOGON                                     28/11/26
+         0
+
+DR_ALAMI             SELECT               DUAL                 28/11/26
+         0
+
+RH_ADMIN             SELECT               PATIENTS             28/11/26
+      2004
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+RH_ADMIN             SELECT               MEDECINS             28/11/26
+         0
+
+RH_ADMIN             SELECT               DUAL                 28/11/26
+         0
+
+INF_BENALI           SELECT               DOSSIERS_MEDICAUX    28/11/26
+      2004
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+INF_BENALI           SELECT               PATIENTS             28/11/26
+         0
+
+INF_BENALI           SELECT               DUAL                 28/11/26
+         0
+
+DR_ALAMI             SELECT               DOSSIERS_MEDICAUX    28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+DR_ALAMI             SELECT               DUAL                 28/11/26
+         0
+
+HC                   SELECT               CONSULTATIONS        28/11/26
+         0
+
+HC                   SELECT               DOSSIERS_MEDICAUX    28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               PATIENTS             28/11/26
+         0
+
+HC                   SELECT               MEDECINS             28/11/26
+         0
+
+HC                   SELECT               OBJ$                 28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               EXTERNAL_TAB$        28/11/26
+         0
+
+HC                   SELECT               TAB$                 28/11/26
+         0
+
+HC                   SELECT               OBJ$                 28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               SEG$                 28/11/26
+         0
+
+HC                   SELECT               TS$                  28/11/26
+         0
+
+HC                   SELECT               USER$                28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               USER_EDITIONING$     28/11/26
+         0
+
+HC                   SELECT               USER_EDITIONING$     28/11/26
+         0
+
+HC                   SELECT               OBJ$                 28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               USER$                28/11/26
+         0
+
+HC                   SELECT               _CURRENT_EDITION_OBJ 28/11/26
+         0
+
+HC                   SELECT               DEFERRED_STG$        28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               OBJ$                 28/11/26
+         0
+
+HC                   SELECT               X$KSPPCV             28/11/26
+         0
+
+HC                   SELECT               X$KSPPI              28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               IMSVC$               28/11/26
+         0
+
+HC                   SELECT               USER_TABLES          28/11/26
+         0
+
+HC                   SELECT               USER$                28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+HC                   SELECT               DUAL                 28/11/26
+         0
+
+TEST_AUDIT           SELECT               PATIENTS             28/11/26
+         0
+
+TEST_AUDIT           SELECT               IMSVC$               28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               USER_TABLES          28/11/26
+         0
+
+TEST_AUDIT           SELECT               X$KSPPCV             28/11/26
+         0
+
+TEST_AUDIT           SELECT               USER$                28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+         0
+
+TEST_AUDIT           SELECT               DEFERRED_STG$        28/11/26
+         0
+
+TEST_AUDIT           SELECT               _CURRENT_EDITION_OBJ 28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               USER$                28/11/26
+         0
+
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+         0
+
+TEST_AUDIT           SELECT               USER_EDITIONING$     28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               USER_EDITIONING$     28/11/26
+         0
+
+TEST_AUDIT           SELECT               USER$                28/11/26
+         0
+
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               EXTERNAL_TAB$        28/11/26
+         0
+
+TEST_AUDIT           SELECT               TAB$                 28/11/26
+         0
+
+TEST_AUDIT           SELECT               OBJ$                 28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               SEG$                 28/11/26
+         0
+
+TEST_AUDIT           SELECT               TS$                  28/11/26
+         0
+
+TEST_AUDIT           SELECT               X$KSPPI              28/11/26
+         0
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               DUAL                 28/11/26
+         0
+
+TEST_AUDIT           SELECT               PROFILE$             28/11/26
+      2004
+
+TEST_AUDIT           SELECT               PROFILE$             28/11/26
+      2004
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               USER_ASTATUS_MAP     28/11/26
+      2004
+
+TEST_AUDIT           SELECT               PROFNAME$            28/11/26
+      2004
+
+TEST_AUDIT           SELECT               TS$                  28/11/26
+      2004
+
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+TEST_AUDIT           SELECT               TS$                  28/11/26
+      2004
+
+TEST_AUDIT           SELECT               RESOURCE_GROUP_MAPPI 28/11/26
+                                          NG$
+      2004
+
+TEST_AUDIT           SELECT               USER$                28/11/26
+      2004
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+
+TEST_AUDIT           SELECT               DBA_USERS            28/11/26
+      2004
+
+TEST_AUDIT           SELECT               TS$                  28/11/26
+      2004
+
+TEST_AUDIT           SELECT               DUAL                 28/11/26
+         0
+
+USERNAME             ACTION_NAME          OBJ_NAME             TIMESTAM
+-------------------- -------------------- -------------------- --------
+RETURNCODE
+----------
+
+
+75 lignes sÚlectionnÚes.
+
+SQL> SELECT unified_audit_policies, COUNT(*)
+  2  FROM   unified_audit_trail
+  3  WHERE  dbusername = 'TEST_AUDIT'
+  4  GROUP  BY unified_audit_policies;
+
+aucune ligne sÚlectionnÚe
+
+SQL>

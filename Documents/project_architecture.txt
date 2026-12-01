@@ -1,0 +1,21 @@
+# Project Architecture
+## Oracle Database Auditing and Detection of Sensitive Activities
+
+### 1. Architecture Components
+
+1. **Healthcare Users:** Doctors, nurses, administrators and test users access the database.
+2. **Oracle Database 19c:** Stores patients, doctors, consultations and medical records.
+3. **Traditional Auditing:** Records selected database activities.
+4. **DBA_AUDIT_TRAIL:** Stores audit events.
+5. **SQL Export:** Extracts audit records for analysis.
+6. **Python Analysis:** Processes audit records and identifies suspicious activities.
+7. **Detection Engine:** Applies five predefined detection scenarios.
+8. **Security Reports and Alerts:** Presents suspicious activities and investigation results.
+
+### 2. Data Flow
+
+Healthcare Users → Oracle Database 19c → Traditional Auditing → DBA_AUDIT_TRAIL → SQL Export → Python Analysis → Suspicious Activity Detection → Security Reports and Alerts.
+
+### 3. Technical Note
+
+The current implementation uses Traditional Auditing because Unified Auditing is not enabled in the existing Oracle 19c environment.

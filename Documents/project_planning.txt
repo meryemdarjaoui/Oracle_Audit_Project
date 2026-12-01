@@ -1,0 +1,50 @@
+# Project Planning
+
+## Project Duration: 4 Weeks
+
+### Week 1 – Requirements Analysis and Design
+- Analyze the healthcare organization's security problem.
+- Identify functional and technical requirements.
+- Identify five suspicious activity scenarios.
+- Review the existing Oracle database environment.
+- Inspect current auditing configuration.
+- Define the project architecture.
+- Select the technologies.
+- Prepare the project plan.
+
+### Week 2 – Installation and Development
+- Configure the required auditing options.
+- Prepare SQL scripts for audit extraction.
+- Develop Python scripts to analyze audit records.
+- Implement suspicious activity detection rules.
+
+### Week 3 – Integration and Testing
+- Integrate Oracle auditing with Python.
+- Simulate the five suspicious scenarios.
+- Verify detection results.
+- Evaluate performance and improve detection.
+
+### Week 4 – Finalization and Delivery
+- Correct remaining issues.
+- Finalize technical documentation.
+- Prepare the final report.
+- Prepare the presentation.
+- Organize source code and project repository.
+- Prepare the final demonstration.
+
+## Team Responsibilities
+
+| Team Member | Responsibilities |
+|---|---|
+| Team Member 1 | Oracle database administration, auditing configuration and SQL scripts |
+| Team Member 2 | Python analysis, detection rules and reporting |
+
+Note: Replace Team Member 1 and Team Member 2 with the actual team members' names.
+
+## Expected Deliverables
+- Technical report (25–40 pages).
+- Presentation (12–15 slides).
+- SQL scripts.
+- Python source code.
+- Project repository.
+- Working demonstration.

@@ -1,0 +1,12 @@
+# Sensitive Operations Matrix
+
+| ID | Sensitive Operation | Risk | Detection Method |
+|---|---|---|---|
+| S01 | Multiple failed login attempts | Unauthorized access | Oracle Audit Trail |
+| S02 | Login outside working hours | Suspicious activity | Python timestamp analysis |
+| S03 | Unauthorized access to medical records | Confidential data exposure | Audit Trail and access control |
+| S04 | Abnormally high number of SELECT operations | Data extraction | Python frequency analysis |
+| S05 | Privileged operations such as CREATE USER and GRANT | Unauthorized privilege changes | Oracle Audit Trail |
+
+## Conclusion
+These five scenarios define the suspicious activities that the project will monitor and analyze. Their detection rules will be implemented and tested during the development and testing phases.
