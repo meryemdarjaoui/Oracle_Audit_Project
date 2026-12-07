@@ -1,31 +1,33 @@
 -- =====================================================================
+-- (passwords are prompted by 00_passwords.sql - none is stored in the repository)
 -- Week 1 - Scénarios de test de l'audit + revue du journal
 -- Ordre : après create_users / create_tables / insert_data / grants / audit
 -- Les ORA-00942 des étapes 2 et 3 sont ATTENDUS (accès refusés par les GRANT)
 -- =====================================================================
 SET ECHO ON
-SET DEFINE OFF
+SET DEFINE ON
+SET VERIFY OFF
 
 -- 1) DR_ALAMI : accès autorisés
-CONNECT DR_ALAMI/Dr123456@localhost:1521/ORCLPDB
+CONNECT DR_ALAMI/"&dr_pwd"@localhost:1521/ORCLPDB
 SHOW USER;
 SELECT * FROM HC.PATIENTS;
 SELECT * FROM HC.DOSSIERS_MEDICAUX;
 
 -- 2) INF_BENALI : PATIENTS autorisé, DOSSIERS_MEDICAUX refusé (ORA-00942 attendu)
-CONNECT INF_BENALI/Inf123456@localhost:1521/ORCLPDB
+CONNECT INF_BENALI/"&inf_pwd"@localhost:1521/ORCLPDB
 SHOW USER;
 SELECT * FROM HC.PATIENTS;
 SELECT * FROM HC.DOSSIERS_MEDICAUX;
 
 -- 3) RH_ADMIN : MEDECINS autorisé, PATIENTS refusé (ORA-00942 attendu)
-CONNECT RH_ADMIN/Rh123456@localhost:1521/ORCLPDB
+CONNECT RH_ADMIN/"&rh_pwd"@localhost:1521/ORCLPDB
 SHOW USER;
 SELECT * FROM HC.MEDECINS;
 SELECT * FROM HC.PATIENTS;
 
 -- 4) TEST_AUDIT : table dans son propre schéma, puis SELECT / UPDATE / DELETE
-CONNECT TEST_AUDIT/Test123456@localhost:1521/ORCLPDB
+CONNECT TEST_AUDIT/"&test_pwd"@localhost:1521/ORCLPDB
 SHOW USER;
 CREATE TABLE PATIENTS(
     ID  NUMBER,

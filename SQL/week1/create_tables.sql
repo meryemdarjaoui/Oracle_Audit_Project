@@ -1,11 +1,13 @@
 -- =====================================================================
+-- (passwords are prompted by 00_passwords.sql - none is stored in the repository)
 -- Week 1 - Création des tables du schéma HC
 -- À exécuter en tant que HC (connexion par service ORCLPDB)
 -- =====================================================================
 SET ECHO ON
-SET DEFINE OFF
+SET DEFINE ON
+SET VERIFY OFF
 
-CONNECT HC/Hc123456@localhost:1521/ORCLPDB
+CONNECT HC/"&hc_pwd"@localhost:1521/ORCLPDB
 SHOW USER;
 
 CREATE TABLE MEDECINS(

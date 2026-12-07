@@ -1,0 +1,9 @@
+{
+  "expected": {
+    "S01": "RH_ADMIN",
+    "S02": "INF_BENALI",
+    "S03": "INF_BENALI",
+    "S04": "DR_ALAMI",
+    "S05": "RH_ADMIN"
+  }
+}

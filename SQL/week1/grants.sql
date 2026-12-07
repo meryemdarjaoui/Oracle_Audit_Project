@@ -1,9 +1,11 @@
 -- =====================================================================
+-- (passwords are prompted by 00_passwords.sql - none is stored in the repository)
 -- Week 1 - Privilèges (principe du moindre privilège)
 -- À exécuter en SYSDBA, après create_tables.sql (les tables doivent exister)
 -- =====================================================================
 SET ECHO ON
-SET DEFINE OFF
+SET DEFINE ON
+SET VERIFY OFF
 
 CONNECT / AS SYSDBA
 ALTER SESSION SET CONTAINER=ORCLPDB;

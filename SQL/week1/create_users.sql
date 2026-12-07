@@ -1,9 +1,11 @@
 -- =====================================================================
+-- (passwords are prompted by 00_passwords.sql - none is stored in the repository)
 -- Week 1 - Création des utilisateurs (ORCLPDB)
 -- À exécuter en SYSDBA. Script relançable : ignore ORA-01920 (user existe déjà)
 -- =====================================================================
 SET ECHO ON
-SET DEFINE OFF
+SET DEFINE ON
+SET VERIFY OFF
 SET SERVEROUTPUT ON
 
 CONNECT / AS SYSDBA
@@ -13,7 +15,7 @@ SHOW CON_NAME;
 DECLARE
   PROCEDURE make_user(p_name VARCHAR2, p_pwd VARCHAR2) IS
   BEGIN
-    EXECUTE IMMEDIATE 'CREATE USER ' || p_name || ' IDENTIFIED BY ' || p_pwd;
+    EXECUTE IMMEDIATE 'CREATE USER ' || p_name || ' IDENTIFIED BY "' || p_pwd || '"';
     DBMS_OUTPUT.PUT_LINE(p_name || ' cree.');
   EXCEPTION
     WHEN OTHERS THEN
@@ -24,11 +26,11 @@ DECLARE
       END IF;
   END;
 BEGIN
-  make_user('HC',         'Hc123456');    -- propriétaire du schéma
-  make_user('DR_ALAMI',   'Dr123456');    -- médecin
-  make_user('INF_BENALI', 'Inf123456');   -- infirmier
-  make_user('RH_ADMIN',   'Rh123456');    -- administration RH
-  make_user('TEST_AUDIT', 'Test123456');  -- utilisateur de test pour l'audit
+  make_user('HC', '&hc_pwd');    -- propriétaire du schéma
+  make_user('DR_ALAMI', '&dr_pwd');    -- médecin
+  make_user('INF_BENALI', '&inf_pwd');   -- infirmier
+  make_user('RH_ADMIN', '&rh_pwd');    -- administration RH
+  make_user('TEST_AUDIT', '&test_pwd');  -- utilisateur de test pour l'audit
 END;
 /
 

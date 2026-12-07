@@ -1,0 +1,293 @@
+SQL> @SQL\00_setup_hc_schema.sql
+SQL> WHENEVER SQLERROR CONTINUE
+SQL> ACCEPT hc_pwd  CHAR PROMPT 'Password for HC (only used if HC must be created): ' HIDE
+Password for HC (only used if HC must be created): 
+SQL> ACCEPT dr_pwd  CHAR PROMPT 'Password for DR_ALAMI	 : ' HIDE
+Password for DR_ALAMI   : 
+SQL> ACCEPT inf_pwd CHAR PROMPT 'Password for INF_BENALI : ' HIDE
+Password for INF_BENALI : 
+SQL> ACCEPT rh_pwd  CHAR PROMPT 'Password for RH_ADMIN	 : ' HIDE
+Password for RH_ADMIN   : 
+SQL> 
+SQL> -- 1) Users (create if missing, otherwise only make sure they have a quota)
+SQL> DECLARE
+  2    PROCEDURE mk(p_user VARCHAR2, p_pwd VARCHAR2) IS
+  3    BEGIN
+  4  	 EXECUTE IMMEDIATE 'CREATE USER ' || p_user || ' IDENTIFIED BY "' || p_pwd || '" QUOTA UNLIMITED ON USERS';
+  5    EXCEPTION
+  6  	 WHEN OTHERS THEN
+  7  	   IF SQLCODE = -1920 THEN
+  8  	     EXECUTE IMMEDIATE 'ALTER USER ' || p_user || ' QUOTA UNLIMITED ON USERS';
+  9  	   ELSE
+ 10  	     RAISE;
+ 11  	   END IF;
+ 12    END;
+ 13  BEGIN
+ 14    mk('HC', 	'&hc_pwd');
+ 15    mk('DR_ALAMI',	'&dr_pwd');
+ 16    mk('INF_BENALI', '&inf_pwd');
+ 17    mk('RH_ADMIN',	'&rh_pwd');
+ 18  END;
+ 19  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> GRANT CREATE SESSION TO HC;
+
+Grant succeeded.
+
+SQL> GRANT CREATE SESSION TO DR_ALAMI;
+
+Grant succeeded.
+
+SQL> GRANT CREATE SESSION TO INF_BENALI;
+
+Grant succeeded.
+
+SQL> GRANT CREATE SESSION TO RH_ADMIN;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- 2) Tables (dropped first so the script can be re-run)
+SQL> BEGIN
+  2    FOR t IN (SELECT column_value AS n FROM TABLE(sys.odcivarchar2list(
+  3  		   'CONSULTATIONS','DOSSIERS_MEDICAUX','PATIENTS','MEDECINS'))) LOOP
+  4  	 BEGIN
+  5  	   EXECUTE IMMEDIATE 'DROP TABLE HC.' || t.n || ' CASCADE CONSTRAINTS PURGE';
+  6  	 EXCEPTION WHEN OTHERS THEN
+  7  	   IF SQLCODE != -942 THEN RAISE; END IF;
+  8  	 END;
+  9    END LOOP;
+ 10  END;
+ 11  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> CREATE TABLE HC.MEDECINS(
+  2    MEDECIN_ID NUMBER PRIMARY KEY,
+  3    NOM	  VARCHAR2(100),
+  4    SPECIALITE VARCHAR2(100));
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE HC.PATIENTS(
+  2    PATIENT_ID NUMBER PRIMARY KEY,
+  3    NOM	  VARCHAR2(100),
+  4    PRENOM	  VARCHAR2(100),
+  5    CIN	  VARCHAR2(20));
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE HC.DOSSIERS_MEDICAUX(
+  2    DOSSIER_ID NUMBER PRIMARY KEY,
+  3    PATIENT_ID NUMBER,
+  4    DIAGNOSTIC VARCHAR2(200),
+  5    TRAITEMENT VARCHAR2(200),
+  6    CONSTRAINT FK_DOSSIER_PATIENT FOREIGN KEY (PATIENT_ID) REFERENCES HC.PATIENTS(PATIENT_ID));
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE HC.CONSULTATIONS(
+  2    CONSULTATION_ID	 NUMBER PRIMARY KEY,
+  3    PATIENT_ID	 NUMBER,
+  4    MEDECIN_ID	 NUMBER,
+  5    DATE_CONSULTATION DATE,
+  6    CONSTRAINT FK_CONS_PATIENT FOREIGN KEY (PATIENT_ID) REFERENCES HC.PATIENTS(PATIENT_ID),
+  7    CONSTRAINT FK_CONS_MEDECIN FOREIGN KEY (MEDECIN_ID) REFERENCES HC.MEDECINS(MEDECIN_ID));
+
+Table created.
+
+SQL> 
+SQL> -- 3) Synthetic test data (no real patient data)
+SQL> INSERT INTO HC.MEDECINS VALUES (1,'ALAMI','CARDIOLOGIE');
+
+1 row created.
+
+SQL> INSERT INTO HC.MEDECINS VALUES (2,'ALAOUI','GENERALISTE');
+
+1 row created.
+
+SQL> INSERT INTO HC.MEDECINS VALUES (3,'KARIM','PEDIATRIE');
+
+1 row created.
+
+SQL> INSERT INTO HC.PATIENTS VALUES (1,'TEST1','PATIENT1','TEST000001');
+
+1 row created.
+
+SQL> INSERT INTO HC.PATIENTS VALUES (2,'TEST2','PATIENT2','TEST000002');
+
+1 row created.
+
+SQL> INSERT INTO HC.PATIENTS VALUES (3,'TEST3','PATIENT3','TEST000003');
+
+1 row created.
+
+SQL> INSERT INTO HC.DOSSIERS_MEDICAUX VALUES (1,1,'GRIPPE','PARACETAMOL');
+
+1 row created.
+
+SQL> INSERT INTO HC.DOSSIERS_MEDICAUX VALUES (2,2,'ASTHME','VENTOLINE');
+
+1 row created.
+
+SQL> INSERT INTO HC.CONSULTATIONS VALUES (1,1,1,SYSDATE);
+
+1 row created.
+
+SQL> INSERT INTO HC.CONSULTATIONS VALUES (2,2,2,SYSDATE);
+
+1 row created.
+
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> -- 4) Least-privilege access matrix
+SQL> GRANT SELECT, UPDATE ON HC.PATIENTS	  TO DR_ALAMI;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, UPDATE ON HC.DOSSIERS_MEDICAUX TO DR_ALAMI;
+
+Grant succeeded.
+
+SQL> GRANT SELECT	  ON HC.MEDECINS	  TO DR_ALAMI;
+
+Grant succeeded.
+
+SQL> GRANT SELECT	  ON HC.CONSULTATIONS	  TO DR_ALAMI;
+
+Grant succeeded.
+
+SQL> GRANT SELECT	  ON HC.PATIENTS	  TO INF_BENALI;
+
+Grant succeeded.
+
+SQL> GRANT SELECT	  ON HC.CONSULTATIONS	  TO INF_BENALI;
+
+Grant succeeded.
+
+SQL> GRANT SELECT	  ON HC.MEDECINS	  TO RH_ADMIN;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- 5) Verification
+SQL> SELECT owner, table_name FROM dba_tables WHERE owner='HC' ORDER BY table_name;
+
+OWNER                                                                           
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+HC                                                                              
+CONSULTATIONS                                                                   
+                                                                                
+HC                                                                              
+DOSSIERS_MEDICAUX                                                               
+                                                                                
+HC                                                                              
+MEDECINS                                                                        
+                                                                                
+
+OWNER                                                                           
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+HC                                                                              
+PATIENTS                                                                        
+                                                                                
+
+4 rows selected.
+
+SQL> SELECT grantee, table_name, privilege FROM dba_tab_privs
+  2   WHERE owner='HC' AND grantee IN ('DR_ALAMI','INF_BENALI','RH_ADMIN') ORDER BY grantee, table_name, privilege;
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+DR_ALAMI                                                                        
+CONSULTATIONS                                                                   
+SELECT                                                                          
+                                                                                
+DR_ALAMI                                                                        
+DOSSIERS_MEDICAUX                                                               
+SELECT                                                                          
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+                                                                                
+DR_ALAMI                                                                        
+DOSSIERS_MEDICAUX                                                               
+UPDATE                                                                          
+                                                                                
+DR_ALAMI                                                                        
+MEDECINS                                                                        
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+SELECT                                                                          
+                                                                                
+DR_ALAMI                                                                        
+PATIENTS                                                                        
+SELECT                                                                          
+                                                                                
+DR_ALAMI                                                                        
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+PATIENTS                                                                        
+UPDATE                                                                          
+                                                                                
+INF_BENALI                                                                      
+CONSULTATIONS                                                                   
+SELECT                                                                          
+                                                                                
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+INF_BENALI                                                                      
+PATIENTS                                                                        
+SELECT                                                                          
+                                                                                
+RH_ADMIN                                                                        
+MEDECINS                                                                        
+SELECT                                                                          
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+TABLE_NAME                                                                      
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+                                                                                
+
+9 rows selected.
+
+SQL> SPOOL OFF

@@ -1,11 +1,13 @@
 -- =====================================================================
+-- (passwords are prompted by 00_passwords.sql - none is stored in the repository)
 -- Week 1 - Données de test (fictives) du schéma HC
 -- À exécuter en tant que HC, après create_tables.sql
 -- =====================================================================
 SET ECHO ON
-SET DEFINE OFF
+SET DEFINE ON
+SET VERIFY OFF
 
-CONNECT HC/Hc123456@localhost:1521/ORCLPDB
+CONNECT HC/"&hc_pwd"@localhost:1521/ORCLPDB
 SHOW USER;
 
 INSERT INTO MEDECINS VALUES (1,'ALAMI','CARDIOLOGIE');

@@ -1,0 +1,71 @@
+SQL> @SQL\04_fga_policies.sql
+SQL> -- =====================================================================
+SQL> -- 04_fga_policies.sql (Week 2) - Fine-Grained Auditing policies (DBMS_FGA)
+SQL> -- Run as SYSDBA in ORCLPDB.  v$option 'Fine-grained Auditing' = TRUE in our env.
+SQL> -- Why FGA: Unified Auditing is disabled here, FGA gives named, column-level policies
+SQL> -- and stores the SQL text (audit_trail => DB + EXTENDED) without restarting the instance.
+SQL> -- Records appear in DBA_FGA_AUDIT_TRAIL.
+SQL> -- =====================================================================
+SQL> SET ECHO ON FEEDBACK ON
+SQL> 
+SQL> -- Idempotent: drop if they already exist (ignore ORA-28102 when absent)
+SQL> BEGIN DBMS_FGA.DROP_POLICY('HC','DOSSIERS_MEDICAUX','FGA_DOSSIERS_DIAG'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  2  /
+
+PL/SQL procedure successfully completed.
+
+SQL> BEGIN DBMS_FGA.DROP_POLICY('HC','PATIENTS','FGA_PATIENTS_CIN');	       EXCEPTION WHEN OTHERS THEN NULL; END;
+  2  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Policy 1: any read/modification of the medical diagnosis / treatment (confidential records)
+SQL> BEGIN
+  2    DBMS_FGA.ADD_POLICY(
+  3  	 object_schema	 => 'HC',
+  4  	 object_name	 => 'DOSSIERS_MEDICAUX',
+  5  	 policy_name	 => 'FGA_DOSSIERS_DIAG',
+  6  	 audit_condition => NULL,			-- always audit
+  7  	 audit_column	 => 'DIAGNOSTIC,TRAITEMENT',
+  8  	 statement_types => 'SELECT,UPDATE,DELETE',
+  9  	 audit_trail	 => DBMS_FGA.DB + DBMS_FGA.EXTENDED,   -- keep SQL text + bind values
+ 10  	 audit_column_opts => DBMS_FGA.ANY_COLUMNS,
+ 11  	 enable 	 => TRUE);
+ 12  END;
+ 13  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Policy 2: access to the national identity number (CIN) of patients
+SQL> BEGIN
+  2    DBMS_FGA.ADD_POLICY(
+  3  	 object_schema	 => 'HC',
+  4  	 object_name	 => 'PATIENTS',
+  5  	 policy_name	 => 'FGA_PATIENTS_CIN',
+  6  	 audit_condition => NULL,
+  7  	 audit_column	 => 'CIN',
+  8  	 statement_types => 'SELECT,UPDATE',
+  9  	 audit_trail	 => DBMS_FGA.DB + DBMS_FGA.EXTENDED,
+ 10  	 audit_column_opts => DBMS_FGA.ANY_COLUMNS,
+ 11  	 enable 	 => TRUE);
+ 12  END;
+ 13  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> COL object_name FORMAT A20
+SQL> COL policy_name FORMAT A22
+SQL> COL policy_column FORMAT A25
+SQL> SELECT object_name, policy_name, policy_column, enabled FROM dba_audit_policies WHERE object_schema='HC';
+
+OBJECT_NAME          POLICY_NAME            POLICY_COLUMN             ENA                                                                             
+-------------------- ---------------------- ------------------------- ---                                                                             
+DOSSIERS_MEDICAUX    FGA_DOSSIERS_DIAG      DIAGNOSTIC                YES                                                                             
+PATIENTS             FGA_PATIENTS_CIN       CIN                       YES                                                                             
+
+2 rows selected.
+
+SQL> SPOOL OFF

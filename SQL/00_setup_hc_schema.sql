@@ -1,0 +1,109 @@
+-- =====================================================================
+-- 00_setup_hc_schema.sql  -  Reproducible test environment (healthcare schema HC)
+-- Run as SYSDBA inside the PDB:
+--   sqlplus / as sysdba
+--   SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+--   SQL> @SQL\00_setup_hc_schema.sql
+-- Creates: schema HC (4 tables, TEST DATA ONLY), users DR_ALAMI / INF_BENALI / RH_ADMIN
+-- and the least-privilege grants of the access matrix (Python/config/rules.json).
+-- Passwords are PROMPTED (hidden) - nothing sensitive is stored in the repository.
+-- Existing users are kept (password unchanged); missing ones are created.
+-- =====================================================================
+SET ECHO ON FEEDBACK ON VERIFY OFF
+WHENEVER SQLERROR CONTINUE
+ACCEPT hc_pwd  CHAR PROMPT 'Password for HC (only used if HC must be created): ' HIDE
+ACCEPT dr_pwd  CHAR PROMPT 'Password for DR_ALAMI   : ' HIDE
+ACCEPT inf_pwd CHAR PROMPT 'Password for INF_BENALI : ' HIDE
+ACCEPT rh_pwd  CHAR PROMPT 'Password for RH_ADMIN   : ' HIDE
+
+-- 1) Users (create if missing, otherwise only make sure they have a quota)
+DECLARE
+  PROCEDURE mk(p_user VARCHAR2, p_pwd VARCHAR2) IS
+  BEGIN
+    EXECUTE IMMEDIATE 'CREATE USER ' || p_user || ' IDENTIFIED BY "' || p_pwd || '" QUOTA UNLIMITED ON USERS';
+  EXCEPTION
+    WHEN OTHERS THEN
+      IF SQLCODE = -1920 THEN
+        EXECUTE IMMEDIATE 'ALTER USER ' || p_user || ' QUOTA UNLIMITED ON USERS';
+      ELSE
+        RAISE;
+      END IF;
+  END;
+BEGIN
+  mk('HC',         '&hc_pwd');
+  mk('DR_ALAMI',   '&dr_pwd');
+  mk('INF_BENALI', '&inf_pwd');
+  mk('RH_ADMIN',   '&rh_pwd');
+END;
+/
+
+GRANT CREATE SESSION TO HC;
+GRANT CREATE SESSION TO DR_ALAMI;
+GRANT CREATE SESSION TO INF_BENALI;
+GRANT CREATE SESSION TO RH_ADMIN;
+
+-- 2) Tables (dropped first so the script can be re-run)
+BEGIN
+  FOR t IN (SELECT column_value AS n FROM TABLE(sys.odcivarchar2list(
+              'CONSULTATIONS','DOSSIERS_MEDICAUX','PATIENTS','MEDECINS'))) LOOP
+    BEGIN
+      EXECUTE IMMEDIATE 'DROP TABLE HC.' || t.n || ' CASCADE CONSTRAINTS PURGE';
+    EXCEPTION WHEN OTHERS THEN
+      IF SQLCODE != -942 THEN RAISE; END IF;
+    END;
+  END LOOP;
+END;
+/
+
+CREATE TABLE HC.MEDECINS(
+  MEDECIN_ID NUMBER PRIMARY KEY,
+  NOM        VARCHAR2(100),
+  SPECIALITE VARCHAR2(100));
+
+CREATE TABLE HC.PATIENTS(
+  PATIENT_ID NUMBER PRIMARY KEY,
+  NOM        VARCHAR2(100),
+  PRENOM     VARCHAR2(100),
+  CIN        VARCHAR2(20));
+
+CREATE TABLE HC.DOSSIERS_MEDICAUX(
+  DOSSIER_ID NUMBER PRIMARY KEY,
+  PATIENT_ID NUMBER,
+  DIAGNOSTIC VARCHAR2(200),
+  TRAITEMENT VARCHAR2(200),
+  CONSTRAINT FK_DOSSIER_PATIENT FOREIGN KEY (PATIENT_ID) REFERENCES HC.PATIENTS(PATIENT_ID));
+
+CREATE TABLE HC.CONSULTATIONS(
+  CONSULTATION_ID   NUMBER PRIMARY KEY,
+  PATIENT_ID        NUMBER,
+  MEDECIN_ID        NUMBER,
+  DATE_CONSULTATION DATE,
+  CONSTRAINT FK_CONS_PATIENT FOREIGN KEY (PATIENT_ID) REFERENCES HC.PATIENTS(PATIENT_ID),
+  CONSTRAINT FK_CONS_MEDECIN FOREIGN KEY (MEDECIN_ID) REFERENCES HC.MEDECINS(MEDECIN_ID));
+
+-- 3) Synthetic test data (no real patient data)
+INSERT INTO HC.MEDECINS VALUES (1,'ALAMI','CARDIOLOGIE');
+INSERT INTO HC.MEDECINS VALUES (2,'ALAOUI','GENERALISTE');
+INSERT INTO HC.MEDECINS VALUES (3,'KARIM','PEDIATRIE');
+INSERT INTO HC.PATIENTS VALUES (1,'TEST1','PATIENT1','TEST000001');
+INSERT INTO HC.PATIENTS VALUES (2,'TEST2','PATIENT2','TEST000002');
+INSERT INTO HC.PATIENTS VALUES (3,'TEST3','PATIENT3','TEST000003');
+INSERT INTO HC.DOSSIERS_MEDICAUX VALUES (1,1,'GRIPPE','PARACETAMOL');
+INSERT INTO HC.DOSSIERS_MEDICAUX VALUES (2,2,'ASTHME','VENTOLINE');
+INSERT INTO HC.CONSULTATIONS VALUES (1,1,1,SYSDATE);
+INSERT INTO HC.CONSULTATIONS VALUES (2,2,2,SYSDATE);
+COMMIT;
+
+-- 4) Least-privilege access matrix
+GRANT SELECT, UPDATE ON HC.PATIENTS          TO DR_ALAMI;
+GRANT SELECT, UPDATE ON HC.DOSSIERS_MEDICAUX TO DR_ALAMI;
+GRANT SELECT         ON HC.MEDECINS          TO DR_ALAMI;
+GRANT SELECT         ON HC.CONSULTATIONS     TO DR_ALAMI;
+GRANT SELECT         ON HC.PATIENTS          TO INF_BENALI;
+GRANT SELECT         ON HC.CONSULTATIONS     TO INF_BENALI;
+GRANT SELECT         ON HC.MEDECINS          TO RH_ADMIN;
+
+-- 5) Verification
+SELECT owner, table_name FROM dba_tables WHERE owner='HC' ORDER BY table_name;
+SELECT grantee, table_name, privilege FROM dba_tab_privs
+ WHERE owner='HC' AND grantee IN ('DR_ALAMI','INF_BENALI','RH_ADMIN') ORDER BY grantee, table_name, privilege;

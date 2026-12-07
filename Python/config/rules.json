@@ -1,0 +1,79 @@
+{
+  "working_hours": {
+    "start": 8,
+    "end": 18,
+    "working_days": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "service_accounts": [
+    "HC",
+    "SYS",
+    "SYSTEM"
+  ],
+  "dba_accounts": [
+    "SYS",
+    "SYSTEM"
+  ],
+  "sensitive_tables": [
+    "DOSSIERS_MEDICAUX",
+    "PATIENTS"
+  ],
+  "access_matrix": {
+    "DR_ALAMI": [
+      "PATIENTS",
+      "DOSSIERS_MEDICAUX",
+      "MEDECINS",
+      "CONSULTATIONS"
+    ],
+    "INF_BENALI": [
+      "PATIENTS",
+      "CONSULTATIONS"
+    ],
+    "RH_ADMIN": [
+      "MEDECINS"
+    ]
+  },
+  "s01_failed_logons": {
+    "threshold": 3,
+    "window_minutes": 10
+  },
+  "s04_bulk_select": {
+    "threshold": 20,
+    "window_minutes": 10
+  },
+  "denied_return_codes": [
+    942,
+    1031,
+    2004
+  ],
+  "failed_logon_return_codes": [
+    1017,
+    28000,
+    28001
+  ],
+  "privileged_actions": [
+    "CREATE USER",
+    "ALTER USER",
+    "DROP USER",
+    "SYSTEM GRANT",
+    "SYSTEM REVOKE",
+    "GRANT OBJECT",
+    "REVOKE OBJECT",
+    "CREATE ROLE",
+    "ALTER ROLE",
+    "DROP ROLE",
+    "ALTER SYSTEM"
+  ],
+  "alerting": {
+    "min_severity": "HIGH"
+  },
+  "retention": {
+    "online_days": 90,
+    "export_days": 365
+  }
+}

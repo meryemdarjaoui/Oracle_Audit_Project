@@ -1,0 +1,165 @@
+SQL> @SQL\01_audit_setup.sql
+SQL> -- =====================================================================
+SQL> -- 01_audit_setup.sql  (Week 2)  -  Run as SYSDBA inside the PDB (ORCLPDB)
+SQL> --   sqlplus / as sysdba
+SQL> --   SQL> ALTER SESSION SET CONTAINER=ORCLPDB;
+SQL> --   SQL> @SQL/01_audit_setup.sql
+SQL> -- Goal: complete Traditional Auditing so that scenarios S01..S05 are detectable.
+SQL> -- =====================================================================
+SQL> SET ECHO ON FEEDBACK ON
+SQL> 
+SQL> -- 0) Capture the SQL text of audited statements (needed by S04/S05 evidence).
+SQL> --    audit_trail is a static parameter -> requires a restart of the instance.
+SQL> --    Run once from CDB$ROOT, then restart:
+SQL> --      ALTER SYSTEM SET audit_trail=DB,EXTENDED SCOPE=SPFILE;
+SQL> --      SHUTDOWN IMMEDIATE;  STARTUP;
+SQL> 
+SQL> -- 1) Sessions (S01 failed logons, S02 off-hours logons)
+SQL> AUDIT SESSION;
+
+Audit succeeded.
+
+SQL> 
+SQL> -- 2) Data access on the HC schema (S03, S04): by access, successful AND failed
+SQL> AUDIT SELECT TABLE BY ACCESS;
+
+Audit succeeded.
+
+SQL> AUDIT UPDATE TABLE BY ACCESS;
+
+Audit succeeded.
+
+SQL> AUDIT DELETE TABLE BY ACCESS;
+
+Audit succeeded.
+
+SQL> 
+SQL> -- 3) Object-level auditing on the most sensitive tables (precise object evidence)
+SQL> AUDIT SELECT, UPDATE, DELETE ON hc.dossiers_medicaux BY ACCESS;
+
+Audit succeeded.
+
+SQL> AUDIT SELECT, UPDATE, DELETE ON hc.patients	  BY ACCESS;
+
+Audit succeeded.
+
+SQL> 
+SQL> -- 4) Privileged operations (S05)
+SQL> AUDIT USER;
+
+Audit succeeded.
+
+SQL> AUDIT ROLE;
+
+Audit succeeded.
+
+SQL> AUDIT SYSTEM GRANT;
+
+Audit succeeded.
+
+SQL> AUDIT GRANT ANY OBJECT PRIVILEGE;
+
+Audit succeeded.
+
+SQL> AUDIT ALTER SYSTEM;
+
+Audit succeeded.
+
+SQL> AUDIT ALTER DATABASE;
+
+Audit succeeded.
+
+SQL> AUDIT PROFILE;
+
+Audit succeeded.
+
+SQL> 
+SQL> -- 5) Final check
+SQL> @SQL/02_audit_verify.sql
+SQL> -- 02_audit_verify.sql : proves which audit options are active (evidence for the report)
+SQL> SET LINESIZE 200 PAGESIZE 100
+SQL> COL audit_option FORMAT A32
+SQL> COL user_name    FORMAT A15
+SQL> COL object_name  FORMAT A22
+SQL> 
+SQL> PROMPT === Parameters ===
+=== Parameters ===
+SQL> SHOW PARAMETER audit_trail
+
+NAME                                 TYPE        VALUE                                                                                                                                                  
+------------------------------------ ----------- ------------------------------                                                                                                                         
+audit_trail                          string      DB                                                                                                                                                     
+SQL> SELECT parameter, value FROM v$option WHERE parameter = 'Unified Auditing';
+
+PARAMETER                                                        VALUE                                                                                                                                  
+---------------------------------------------------------------- ----------------------------------------------------------------                                                                       
+Unified Auditing                                                 FALSE                                                                                                                                  
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT === Statement audit options ===
+=== Statement audit options ===
+SQL> SELECT audit_option, success, failure FROM dba_stmt_audit_opts
+  2   WHERE user_name IS NULL ORDER BY audit_option;
+
+AUDIT_OPTION                     SUCCESS    FAILURE                                                                                                                                                     
+-------------------------------- ---------- ----------                                                                                                                                                  
+ALTER DATABASE                   BY ACCESS  BY ACCESS                                                                                                                                                   
+ALTER SYSTEM                     BY ACCESS  BY ACCESS                                                                                                                                                   
+CREATE SESSION                   BY ACCESS  BY ACCESS                                                                                                                                                   
+DELETE TABLE                     BY ACCESS  BY ACCESS                                                                                                                                                   
+GRANT ANY OBJECT PRIVILEGE       BY ACCESS  BY ACCESS                                                                                                                                                   
+PROFILE                          BY ACCESS  BY ACCESS                                                                                                                                                   
+ROLE                             BY ACCESS  BY ACCESS                                                                                                                                                   
+SELECT TABLE                     BY ACCESS  BY ACCESS                                                                                                                                                   
+SYSTEM GRANT                     BY ACCESS  BY ACCESS                                                                                                                                                   
+UPDATE TABLE                     BY ACCESS  BY ACCESS                                                                                                                                                   
+USER                             BY ACCESS  BY ACCESS                                                                                                                                                   
+
+11 rows selected.
+
+SQL> 
+SQL> PROMPT === Privilege audit options ===
+=== Privilege audit options ===
+SQL> SELECT privilege, success, failure FROM dba_priv_audit_opts ORDER BY privilege;
+
+PRIVILEGE  SUCCESS    FAILURE                                                                                                                                                                           
+---------- ---------- ----------                                                                                                                                                                        
+ALTER DATA BY ACCESS  BY ACCESS                                                                                                                                                                         
+BASE                                                                                                                                                                                                    
+                                                                                                                                                                                                        
+ALTER SYST BY ACCESS  BY ACCESS                                                                                                                                                                         
+EM                                                                                                                                                                                                      
+                                                                                                                                                                                                        
+CREATE SES BY ACCESS  BY ACCESS                                                                                                                                                                         
+SION                                                                                                                                                                                                    
+                                                                                                                                                                                                        
+GRANT ANY  BY ACCESS  BY ACCESS                                                                                                                                                                         
+OBJECT PRI                                                                                                                                                                                              
+VILEGE                                                                                                                                                                                                  
+                                                                                                                                                                                                        
+
+4 rows selected.
+
+SQL> 
+SQL> PROMPT === Object audit options on HC ===
+=== Object audit options on HC ===
+SQL> SELECT owner, object_name, sel, upd, del FROM dba_obj_audit_opts WHERE owner='HC';
+
+OWNER      OBJECT_NAME            SEL       UPD       DEL                                                                                                                                               
+---------- ---------------------- --------- --------- ---------                                                                                                                                         
+HC         DOSSIERS_MEDICAUX      A/A       A/A       A/A                                                                                                                                               
+HC         PATIENTS               A/A       A/A       A/A                                                                                                                                               
+
+2 rows selected.
+
+SQL> 
+SQL> PROMPT === Audit trail volume by action (last 24h) ===
+=== Audit trail volume by action (last 24h) ===
+SQL> SELECT action_name, COUNT(*) nb FROM dba_audit_trail
+  2   WHERE timestamp > SYSDATE-1 GROUP BY action_name ORDER BY nb DESC;
+
+no rows selected
+
+SQL> SPOOL OFF

@@ -1,0 +1,13 @@
+# Python
+*.pyc
+__pycache__/
+.env
+
+# Logs: ignored, except the evidence logs
+*.log
+!Evidence/**/*.log
+
+# Generated at run time
+reports/findings_*
+logs/alerts_state.json
+logs/alerts.log

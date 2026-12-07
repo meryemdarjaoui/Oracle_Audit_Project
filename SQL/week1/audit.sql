@@ -1,9 +1,11 @@
 -- =====================================================================
+-- (passwords are prompted by 00_passwords.sql - none is stored in the repository)
 -- Week 1 - Configuration de l'audit (Oracle 19c, audit traditionnel)
 -- À exécuter en SYSDBA dans ORCLPDB
 -- =====================================================================
 SET ECHO ON
-SET DEFINE OFF
+SET DEFINE ON
+SET VERIFY OFF
 
 CONNECT / AS SYSDBA
 ALTER SESSION SET CONTAINER=ORCLPDB;

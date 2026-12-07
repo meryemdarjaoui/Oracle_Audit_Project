@@ -1,0 +1,75 @@
+SQL> @SQL\05_audit_security.sql
+SQL> -- =====================================================================
+SQL> -- 05_audit_security.sql (Week 2) - Protect the audit evidence + least privilege
+SQL> -- Run as SYSDBA in ORCLPDB.  Passwords are PROMPTED (never stored in the repo).
+SQL> -- =====================================================================
+SQL> SET ECHO ON FEEDBACK ON VERIFY OFF
+SQL> ACCEPT reader_pwd CHAR PROMPT 'Password for AUDIT_READER: ' HIDE
+Password for AUDIT_READER: 
+SQL> 
+SQL> -- 1) Read-only account used by the Python export (NOT SYSDBA): least privilege
+SQL> CREATE USER audit_reader IDENTIFIED BY "&reader_pwd" PROFILE DEFAULT;
+
+User created.
+
+SQL> GRANT CREATE SESSION TO audit_reader;
+
+Grant succeeded.
+
+SQL> GRANT SELECT ON sys.dba_audit_trail     TO audit_reader;
+
+Grant succeeded.
+
+SQL> GRANT SELECT ON sys.dba_fga_audit_trail TO audit_reader;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- 2) Detect tampering: audit every change on the audit tables themselves
+SQL> AUDIT INSERT, UPDATE, DELETE ON sys.aud$	  BY ACCESS;
+AUDIT INSERT, UPDATE, DELETE ON sys.aud$     BY ACCESS
+                                    *
+ERROR at line 1:
+ORA-65040: operation not allowed from within a pluggable database 
+
+
+SQL> AUDIT INSERT, UPDATE, DELETE ON sys.fga_log$ BY ACCESS;
+AUDIT INSERT, UPDATE, DELETE ON sys.fga_log$ BY ACCESS
+                                    *
+ERROR at line 1:
+ORA-65040: operation not allowed from within a pluggable database 
+
+
+SQL> 
+SQL> -- 3) Audit the use of audit-management privileges
+SQL> AUDIT AUDIT SYSTEM;
+
+Audit succeeded.
+
+SQL> AUDIT DROP ANY TABLE;
+
+Audit succeeded.
+
+SQL> AUDIT ALTER ANY TABLE;
+
+Audit succeeded.
+
+SQL> 
+SQL> -- 4) Verification (evidence for the report)
+SQL> SELECT username, account_status FROM dba_users WHERE username='AUDIT_READER';
+
+USERNAME                                                                                                                                              
+--------------------------------------------------------------------------------------------------------------------------------                      
+ACCOUNT_STATUS                                                                                                                                        
+--------------------------------                                                                                                                      
+AUDIT_READER                                                                                                                                          
+OPEN                                                                                                                                                  
+                                                                                                                                                      
+
+1 row selected.
+
+SQL> SELECT owner, object_name, ins, upd, del FROM dba_obj_audit_opts WHERE object_name IN ('AUD$','FGA_LOG$');
+
+no rows selected
+
+SQL> SPOOL OFF

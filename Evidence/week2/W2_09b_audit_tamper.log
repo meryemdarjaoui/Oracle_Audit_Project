@@ -1,0 +1,18 @@
+SQL> AUDIT INSERT ANY TABLE;
+
+Audit succeeded.
+
+SQL> AUDIT UPDATE ANY TABLE;
+
+Audit succeeded.
+
+SQL> AUDIT DELETE ANY TABLE;
+
+Audit succeeded.
+
+SQL> SHOW PARAMETER audit_sys_operations
+
+NAME                                 TYPE        VALUE                                                                                                
+------------------------------------ ----------- ------------------------------                                                                       
+audit_sys_operations                 boolean     TRUE                                                                                                 
+SQL> SPOOL OFF
