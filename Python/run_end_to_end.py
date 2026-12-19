@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--connect", default="/ as sysdba", help='sqlplus connection (default "/ as sysdba")')
     ap.add_argument("--skip-export", action="store_true", help="do not call Oracle, use --csv")
     ap.add_argument("--csv", help="CSV to analyse when --skip-export is used")
+    ap.add_argument("--since", help='analyse only events since "YYYY-MM-DD HH:MM:SS"')
+    ap.add_argument("--since-file", help="same, read from a file (e.g. exports/sim_start.txt)")
     a = ap.parse_args()
 
     step(1, "EXPORT from Oracle" if not a.skip_export else "EXPORT skipped")
@@ -75,7 +77,7 @@ def main():
 
     step(4, "PIPELINE seal -> detect -> alert -> dashboard")
     import run_pipeline
-    return run_pipeline.main(target)
+    return run_pipeline.main(target, run_pipeline.parse_since(a.since, a.since_file))
 
 
 if __name__ == "__main__":

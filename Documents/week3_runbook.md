@@ -20,10 +20,10 @@ Without Oracle (dry run): `python tests/verify_simulation.py exports/audit_synth
 ## Performance results (Python 3.12, synthetic data, before -> after the S01 fix)
 | Test | Before | After |
 |---|---|---|
-| 500 000 events, 5 scenarios | - | 0.36 s (~1.4 M events/s), 5/5 detected, 0 false positive |
-| S01, 200 k events + 200 brute-force bursts | 5.5 s | 0.02 s |
-| S01, 200 k events + 1 000 bursts | 30.6 s | 0.02 s |
-| S01, 200 k events + 3 000 bursts | 98.3 s | 0.03 s |
+| 500 000 events, 5 scenarios | - | 0.61 s (~0.8 M events/s), 5/5 detected, 0 false positive |
+| S01, 200 k events + 200 brute-force bursts | 5.5 s | 0.03 s |
+| S01, 200 k events + 1 000 bursts | 30.6 s | 0.03 s |
+| S01, 200 k events + 3 000 bursts | 98.3 s | 0.07 s |
 
 Cause: for every burst of failed logons, S01 scanned **all** events to look for a successful logon afterwards (O(bursts x events)).
 Fix: successful logons are indexed per user once and searched with `bisect` (O(log n)). Findings are identical before/after (checked on 300 bursts).

@@ -65,7 +65,7 @@ Details and expected evidence: `Documents/week3_runbook.md`.
 | Synthetic data (`tests/test_detection.py`) | 5/5 detected, 0 false positive |
 | Real Oracle simulation, run 1 | 4/5: S05 (CREATE USER by a non-DBA) missing from the export |
 | Real Oracle simulation, run 2 (06/12/2026) | 5/5 detected, precision 100 %, 0 false positive (`Evidence/week3/W3_03_verification.png`) |
-| Performance (`tests/benchmark.py`) | 500 000 events analysed in 0.36 s; S01 optimised from 98 s to 0.03 s on a brute-force campaign |
+| Performance (`tests/benchmark.py`) | 500 000 events analysed in 0.61 s; S01 optimised from 98 s to 0.07 s on a brute-force campaign |
 
 ## Scenarios
 S01 failed logons burst | S02 off-hours logon | S03 unauthorized access to medical records |

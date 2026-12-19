@@ -4,6 +4,7 @@
 --     mkdir Evidence\week3        (once)
 --     sqlplus / as sysdba @SQL/07_simulate_scenarios.sql
 -- Passwords are PROMPTED (hidden): nothing sensitive is stored in the repository.
+-- The script also (re)sets the 3 lab accounts to the typed passwords, so a typo can never break S01/S05.
 --
 -- Prerequisites: 00 (users + HC schema), 01 (audit options), 04 (FGA) already executed.
 -- S02 (off-hours) is only triggered if you run this script OUTSIDE Mon-Fri 08h-18h
@@ -22,15 +23,25 @@ ACCEPT inf_pwd CHAR PROMPT 'Password for INF_BENALI : ' HIDE
 ACCEPT rh_pwd  CHAR PROMPT 'Password for RH_ADMIN   : ' HIDE
 ACCEPT bd_pwd  CHAR PROMPT 'Throw-away password for the test user BACKDOOR : ' HIDE
 
-SPOOL Evidence/week3/W3_01_simulation.log
+PROMPT ===== Lab accounts: set their passwords to the ones just typed and unlock them
+PROMPT       (guarantees that the 'successful' logons below use the right password)
+CONNECT / AS SYSDBA
+ALTER SESSION SET CONTAINER=ORCLPDB;
+ALTER USER DR_ALAMI   IDENTIFIED BY "&dr_pwd"  ACCOUNT UNLOCK;
+ALTER USER INF_BENALI IDENTIFIED BY "&inf_pwd" ACCOUNT UNLOCK;
+ALTER USER RH_ADMIN   IDENTIFIED BY "&rh_pwd"  ACCOUNT UNLOCK;
 
 PROMPT ===== 0) Start marker (used by the verification script to ignore older events)
-ALTER SESSION SET CONTAINER=ORCLPDB;
+-- NB: SQL*Plus allows ONE spool at a time (a new SPOOL closes the previous one), so the marker file
+-- is written first and the evidence log is opened right after it.
 SET HEADING OFF FEEDBACK OFF PAGESIZE 0
 SPOOL exports/sim_start.txt
 SELECT TO_CHAR(SYSDATE,'YYYY-MM-DD HH24:MI:SS') FROM dual;
 SPOOL OFF
 SET HEADING ON FEEDBACK ON PAGESIZE 100
+
+SPOOL Evidence/week3/W3_01_simulation.log
+PROMPT ===== Lab accounts: passwords aligned with the typed ones and unlocked (done before the marker)
 SELECT TO_CHAR(SYSDATE,'DY DD/MM/YYYY HH24:MI:SS') AS simulation_start FROM dual;
 
 -- cleanup of a previous run (error ignored if the user does not exist)
